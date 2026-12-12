@@ -24,7 +24,7 @@ describe.each(locales)("record of service (%s)", (locale) => {
       data.role,
       ...Object.values(data.labels),
       ...data.skills,
-      ...data.personal.flatMap((field) => [field.label, field.value ?? "blank"]),
+      ...data.personal.flatMap((field) => [field.label, field.value]),
       ...data.certificates.flatMap((item) => [item.title, item.meta, item.proof]),
       ...data.service.flatMap((item) => [item.from, item.to, item.title, item.organization, ...item.points]),
     ];
@@ -42,12 +42,13 @@ describe.each(locales)("record of service (%s)", (locale) => {
     expect(data.service.at(-1)?.sites?.links.length).toBeGreaterThan(0);
   });
 
-  it("never publishes personal identifiers", async () => {
+  it("lists only filled-in fields and no personal identifiers", async () => {
     const data = await loadResume(locale);
-    // IIN, birth data, ethnicity, awards, rank, seniority and marital status stay blank: the PDF is public.
-    const blank = data.personal.filter((field) => field.value === null);
-    expect(blank).toHaveLength(9);
-    expect(data.personal.slice(2, 6).every((field) => field.value === null)).toBe(true);
+    expect(data.personal).toHaveLength(6);
+    data.personal.forEach((field) => {
+      expect(field.value.trim()).not.toMatch(/^[-—]?$/);
+      expect(field.label).not.toMatch(/ИИН|IIN|рождения|birth/i);
+    });
   });
 
   it("gives every certificate a verification link or a number", async () => {
@@ -59,10 +60,9 @@ describe.each(locales)("record of service (%s)", (locale) => {
     });
   });
 
-  it("renders a valid multi-page PDF", async () => {
+  it("renders a valid two-page PDF", async () => {
     const pdf = await generateResumePdf(await loadResume(locale));
     expect(pdf.subarray(0, 5).toString("latin1")).toBe("%PDF-");
-    expect(countPages(pdf)).toBeGreaterThanOrEqual(2);
-    expect(countPages(pdf)).toBeLessThanOrEqual(3);
+    expect(countPages(pdf)).toBe(2);
   });
 });

@@ -1,7 +1,7 @@
 // Renders the record of service ("послужной список", Art. 35 of the Labour Code of Kazakhstan)
 // as an A4 PDF that follows the current official form (Annex 2 to Order No. 158 of 10.09.2021):
-// full name and 30x40 mm photo, personal fields in the form's order, the employment table and
-// the HR signature block; then, as additions, certificates with verification links and skills.
+// sheet 1 — full name and 30x40 mm photo, the fields that apply, the employment table and the
+// HR signature block; sheet 2 — certificates with verification links and skills.
 // Inter is embedded from ./fonts because the built-in PDF fonts have no Cyrillic.
 import path from "node:path";
 import PDFDocument from "pdfkit";
@@ -96,20 +96,16 @@ function fieldHeight(doc: Doc, field: ResumeField): number {
   doc.font(FONT.regular).fontSize(7);
   const labelHeight = doc.heightOfString(clean(field.label), { width: FIELD.label, lineGap: 0.8 });
   doc.font(FONT.semibold).fontSize(9);
-  const valueHeight = field.value === null ? 11 : doc.heightOfString(clean(field.value), { width: VALUE_COL.width });
+  const valueHeight = doc.heightOfString(clean(field.value), { width: VALUE_COL.width });
   return Math.max(labelHeight, valueHeight) + 9;
 }
 
-/** One field of the form: bilingual label on the left, value (or a blank line to fill in) on the right. */
+/** One field of the form: bilingual label on the left, value on the right. */
 function renderField(doc: Doc, field: ResumeField, top: number): number {
   const height = fieldHeight(doc, field);
   const y = ensureSpace(doc, top, height);
   label(doc, field.label, { x: PAGE.margin, width: FIELD.label }, y + 5);
-  if (field.value === null) {
-    hairline(doc, y + 15, VALUE_COL, COLOR.muted);
-  } else {
-    doc.font(FONT.semibold).fontSize(9).fillColor(COLOR.ink).text(clean(field.value), VALUE_COL.x, y + 4, { width: VALUE_COL.width });
-  }
+  doc.font(FONT.semibold).fontSize(9).fillColor(COLOR.ink).text(clean(field.value), VALUE_COL.x, y + 4, { width: VALUE_COL.width });
   hairline(doc, y + height);
   return y + height;
 }
