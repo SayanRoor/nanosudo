@@ -406,11 +406,20 @@
     "hero": {
       "label": "who i am",
       "title": "From education to independent development",
-      "description": "I build web apps that solve business problems and deliver measurable results. From code to launch — full development cycle."
-    },
-    "sections": {
-      "education": "Education",
-      "experience": "Experience"
+      "description": "I build web apps that solve business problems and deliver measurable results. From code to launch — full development cycle.",
+      "name": "Sayan Roor",
+      "photoAlt": "Sayan Roor, studio portrait",
+      "discuss": "Discuss a project",
+      "role": "Full-stack developer · AI expert",
+      "location": "Almaty",
+      "downloadLabel": "Record of service, PDF",
+      "tags": {
+        "t1": "Full-stack",
+        "t2": "Architecture",
+        "t3": "DevOps",
+        "t4": "AI integrations",
+        "t5": "Planning"
+      }
     },
     "pdf": {
       "view": "View document",
@@ -420,31 +429,16 @@
     },
     "education": {
       "bachelor": {
-        "title": "Bachelor of Engineering and Technology",
-        "description": "Specialization in information technology and programming.",
+        "title": "Bachelor of Engineering and Technology, mechanical engineering",
         "university": "Manash Kozybayev University",
         "faculty": "Faculty of Engineering and Digital Technologies"
       },
       "master": {
-        "title": "Master of Engineering and Technology",
-        "description": "In‑depth study of modern technologies and development methodologies.",
+        "title": "Master of Engineering and Technology, mechanical engineering",
         "university": "Manash Kozybayev University",
         "faculty": "Faculty of Engineering and Digital Technologies"
-      }
-    },
-    "experience": {
-      "frontend": {
-        "title": "Frontend Developer",
-        "description": "Built UIs with React and TypeScript for enterprise and e‑commerce. Since 2020 — coding as a hobby alongside main job."
       },
-      "fullstack": {
-        "title": "Full‑stack Developer",
-        "description": "Added backend with Node.js, databases and external API integrations. Full development cycle ownership."
-      },
-      "independent": {
-        "title": "Independent Developer",
-        "description": "Hobby became profession. End‑to‑end delivery from design to launch. Next.js, TypeScript, CRM/1C/Kaspi integrations. Focus on conversion and performance."
-      }
+      "label": "education"
     },
     "philosophy": {
       "title": "Character & Thinking",
@@ -456,14 +450,119 @@
       "highlight1": "My goal is not to be noticeable.",
       "highlight2": "My goal is to be precise.",
       "p5": "I value clarity, structure, independent thinking, and inner harmony. I work not for approval, but for the quality and durability of the result.",
-      "p6": "I don't control reality — I study its laws and try to act in accordance with them."
+      "p6": "I don't control reality — I study its laws and try to act in accordance with them.",
+      "label": "mindset"
     },
     "story": {
       "title": "How I became a developer",
       "p1": "Before development, I worked in the quasi‑public sector — at <kaz>Kazatomprom</kaz>, <alt>Altynalmas</alt> and <sk>Samruk‑Kazyna</sk>. This was experience in large organizations with strict requirements and responsibility.",
       "p2": "Over time, I realized I wanted to do what brings measurable outcomes. I burned out from bureaucracy and processes that didn’t help business. I decided to turn development into my main occupation — a hobby into a profession.",
       "p3": "This path taught me responsibility, work on large projects and how business processes should function in practice. Now every project is a tool to achieve goals.",
-      "p4": "I work for results and value time and quality. Your project is an opportunity to create something that truly helps."
+      "p4": "I work for results and value time and quality. Your project is an opportunity to create something that truly helps.",
+      "label": "story"
+    },
+    "resume": {
+      "pdf": {
+        "docTitle": "Record of service",
+        "docSubtitle": "List of information on work and employment history",
+        "fullName": "Sayan Roor",
+        "serviceTitle": "Employment record",
+        "colNo": "No.",
+        "colPeriod": "Period",
+        "colPosition": "Position, organization, scope of work",
+        "educationTitle": "Education",
+        "skillsTitle": "Skills",
+        "languagesTitle": "Languages",
+        "note": "A record of service (posluzhnoy spisok) within the meaning of Article 35 of the Labour Code of the Republic of Kazakhstan is a list of information on an employee's work and employment history. Self-compiled; as a document confirming employment it is valid when signed by the employer and stamped by the organization (if it has a seal).",
+        "signature": "Signature",
+        "date": "Date",
+        "stamp": "L. S.",
+        "footer": "Latest version: nanosudo.com/en/about"
+      }
+    },
+    "lead": "A mechanical engineer by training, I went from design engineering to maintenance and production planning in uranium and gold mining and the Samruk-Kazyna Corporate University \"Izbasar\" leadership programme, then moved into software. Since October 2024 I have been building web apps and AI automation for businesses as NanoSudo, and since October 2025 I have designed and built the Native Travel App (NTA) platform myself — web, mobile app, backend and AI layer.",
+    "focus": {
+      "label": "what I do",
+      "i1": "End-to-end web applications: from architecture to launch",
+      "i2": "AI process automation and AI agents for business",
+      "i3": "Integrations: CRM, 1C, Kaspi API, payments",
+      "i4": "Servers, deployment and performance: Core Web Vitals in the green"
+    },
+    "match": {
+      "label": "experience → project tasks",
+      "colSkill": "What I do",
+      "colNeed": "Where your project needs it",
+      "r1": {
+        "skill": "Full-stack development, web and mobile apps, AI automation",
+        "need": "The whole product in one pair of hands: Next.js, React Native / Expo, Node.js, PostgreSQL"
+      },
+      "r2": {
+        "skill": "DevOps: VPS, Docker, Nginx, SSL, backups, CI/CD",
+        "need": "Your own servers, deploys and stable operation without a separate admin"
+      },
+      "r3": {
+        "skill": "Maintenance planning and scheduling (Kazatomprom and Cameco JV Inkai, Altynalmas)",
+        "need": "Realistic deadlines, work stages and release planning"
+      },
+      "r4": {
+        "skill": "\"Izbasar\" leadership programme, Samruk-Kazyna",
+        "need": "Working with corporate clients and the public sector"
+      },
+      "r5": {
+        "skill": "Design engineer",
+        "need": "An engineering approach to system architecture"
+      },
+      "r6": {
+        "skill": "Statistics, business planning, market research",
+        "need": "Unit economics, metrics and data-driven decisions"
+      }
+    },
+    "career": {
+      "label": "experience",
+      "present": "present",
+      "nta": {
+        "title": "Founder & CEO",
+        "org": "Native Travel App (NTA), Almaty",
+        "p1": "Designed and built the whole platform: web, iOS/Android, API, AI layer, white-label",
+        "p2": "The Visit Almaty pilot with the Almaty Tourism Bureau"
+      },
+      "nanosudo": {
+        "title": "Full-stack developer",
+        "org": "NanoSudo, freelance",
+        "p1": "Web apps and AI automation for businesses",
+        "p2": "A production deployment guide in three languages (RU / EN / KK)"
+      },
+      "altynalmas": {
+        "title": "Planning and scheduling specialist",
+        "org": "Altynalmas JSC, Almaty"
+      },
+      "inkai": {
+        "title": "Maintenance planning engineer",
+        "org": "Kazatomprom and Cameco JV Inkai",
+        "p1": "Planning general maintenance and repairs",
+        "p2": "Production processes and automation"
+      },
+      "izbasar": {
+        "title": "Manager — young specialist, \"Izbasar\" programme",
+        "org": "Samruk-Kazyna Corporate University, Astana"
+      },
+      "ziksto": {
+        "title": "Design engineer",
+        "org": "Ziksto JSC, North Kazakhstan region"
+      }
+    },
+    "skills": {
+      "label": "skills",
+      "e1": "AI integrations",
+      "e2": "Maintenance planning",
+      "e3": "Statistics",
+      "e4": "Business planning"
+    },
+    "languages": {
+      "label": "languages",
+      "ru": "Russian",
+      "kk": "Kazakh",
+      "en": "English"
     }
   },
   "contact": {

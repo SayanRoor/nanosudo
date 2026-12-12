@@ -1,0 +1,75 @@
+"use client";
+
+// Résumé intro: lead paragraph, what I do, and how past experience maps to client tasks.
+import type { ReactElement, ReactNode } from "react";
+import { useTranslations } from "next-intl";
+import { ArrowRight } from "lucide-react";
+
+import { FOCUS_KEYS, MATCH_KEYS } from "@/features/resume";
+
+export function ResumeLabel({ children }: { readonly children: ReactNode }): ReactElement {
+  return <h2 className="font-mono text-xs font-bold uppercase tracking-[0.22em] text-accent">{children}</h2>;
+}
+
+function FocusList(): ReactElement {
+  const t = useTranslations("about.focus");
+  return (
+    <section className="space-y-5">
+      <ResumeLabel>{t("label")}</ResumeLabel>
+      <ul className="grid gap-x-10 gap-y-3 sm:grid-cols-2">
+        {FOCUS_KEYS.map((key) => (
+          <li key={key} className="relative pl-5 leading-relaxed text-foreground">
+            <span aria-hidden="true" className="absolute left-0 top-[0.6em] h-1.5 w-1.5 rotate-45 rounded-[1px] bg-accent" />
+            {t(key)}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function MatchTable(): ReactElement {
+  const t = useTranslations("about.match");
+  return (
+    <section className="space-y-5">
+      <ResumeLabel>{t("label")}</ResumeLabel>
+      <div className="glass-card overflow-hidden rounded-2xl">
+        <table className="w-full border-collapse text-left">
+          <thead className="hidden sm:table-header-group">
+            <tr className="border-b border-border/60">
+              {(["colSkill", "colNeed"] as const).map((key) => (
+                <th key={key} scope="col" className="w-1/2 px-6 py-4 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+                  {t(key)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {MATCH_KEYS.map((key) => (
+              <tr key={key} className="flex flex-col border-b border-border/60 last:border-b-0 sm:table-row">
+                <td className="px-6 pb-1 pt-4 align-top leading-relaxed text-foreground sm:py-4">{t(`${key}.skill`)}</td>
+                <td className="px-6 pb-4 pt-1 align-top font-semibold leading-relaxed text-accent sm:py-4">
+                  <span className="flex gap-2.5">
+                    <ArrowRight className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
+                    {t(`${key}.need`)}
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
+export function AboutProfile(): ReactElement {
+  const t = useTranslations("about");
+  return (
+    <>
+      <p className="border-l-2 border-accent pl-6 text-lg leading-relaxed text-foreground md:text-xl md:leading-relaxed">{t("lead")}</p>
+      <FocusList />
+      <MatchTable />
+    </>
+  );
+}
