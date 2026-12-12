@@ -1,17 +1,22 @@
 "use client";
 
-// Résumé body: employment history, education with diploma previews, skills and languages.
+// Résumé body: employment history with work sites, education with diploma previews,
+// skills, languages and certificates with verification links.
 import type { ReactElement } from "react";
 import { useTranslations } from "next-intl";
 import { ExternalLink } from "lucide-react";
 
 import {
   CAREER,
+  CERTIFICATES,
   EDUCATION,
   EXTRA_SKILL_KEYS,
   LANGUAGE_KEYS,
   TECH_SKILLS,
+  WORK_SITES,
+  formatCertificateDate,
   formatPeriod,
+  getCertificateProof,
   getCareerPointKeys,
   type CareerItem,
 } from "@/features/resume";
@@ -41,8 +46,56 @@ function CareerRow({ item }: { readonly item: CareerItem }): ReactElement {
             ))}
           </ul>
         ) : null}
+        {item.showSites ? <WorkSites label={t(`${item.id}.sites`)} /> : null}
       </div>
     </li>
+  );
+}
+
+function WorkSites({ label }: { readonly label: string }): ReactElement {
+  return (
+    <div className="space-y-2.5 pt-3">
+      <p className="text-sm text-muted-foreground">{label}</p>
+      <ul className="flex flex-wrap gap-2">
+        {WORK_SITES.map((site) => (
+          <li key={site.url}>
+            <a href={site.url} target="_blank" rel="noopener noreferrer" className={`${CHIP_CLASS} inline-flex items-center gap-1.5 transition-colors hover:border-accent hover:text-accent`}>
+              {site.label}
+              <ExternalLink className="h-3 w-3" aria-hidden="true" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function CertificateList(): ReactElement {
+  const t = useTranslations("about.certificates");
+  return (
+    <section className="space-y-6">
+      <ResumeLabel>{t("label")}</ResumeLabel>
+      <ol>
+        {CERTIFICATES.map((certificate) => (
+          <li key={certificate.id} className="grid gap-x-8 gap-y-1 border-b border-border/60 py-4 first:pt-0 last:border-b-0 last:pb-0 sm:grid-cols-[1fr_auto]">
+            <div className="min-w-0 space-y-1">
+              <h3 className="font-heading text-base normal-case leading-snug">{certificate.title}</h3>
+              {certificate.url ? (
+                <a href={certificate.url} target="_blank" rel="noopener noreferrer" className="inline-flex max-w-full items-center gap-1.5 break-all font-mono text-xs text-accent hover:text-accent/80">
+                  {getCertificateProof(certificate, t("number"))}
+                  <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+                </a>
+              ) : (
+                <p className="font-mono text-xs text-muted-foreground">{getCertificateProof(certificate, t("number"))}</p>
+              )}
+            </div>
+            <p className={`${PERIOD_CLASS} sm:pt-1 sm:text-right`}>
+              {certificate.issuer} · {formatCertificateDate(certificate.date)}
+            </p>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }
 
@@ -110,6 +163,7 @@ export function AboutRecord(): ReactElement {
         <EducationList />
         <SkillsAndLanguages />
       </div>
+      <CertificateList />
     </>
   );
 }

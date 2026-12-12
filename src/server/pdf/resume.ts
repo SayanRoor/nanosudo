@@ -1,10 +1,12 @@
 // Renders the record of service ("послужной список", Art. 35 of the Labour Code of Kazakhstan)
-// as a one-page A4 PDF: person header, numbered employment table, education, skills, signature block.
+// as an A4 PDF that follows the current official form (Annex 2 to Order No. 158 of 10.09.2021):
+// full name and 30x40 mm photo, personal fields in the form's order, the employment table and
+// the HR signature block; then, as additions, certificates with verification links and skills.
 // Inter is embedded from ./fonts because the built-in PDF fonts have no Cyrillic.
 import path from "node:path";
 import PDFDocument from "pdfkit";
 
-import type { ResumeData, ResumeEntry } from "@/features/resume";
+import type { ResumeCertificate, ResumeData, ResumeEntry, ResumeField, ResumeLink } from "@/features/resume";
 
 const PDF_DIR = path.join(process.cwd(), "src", "server", "pdf");
 const PHOTO_PATH = path.join(PDF_DIR, "assets", "sayan-roor.jpg");
@@ -12,15 +14,20 @@ const FONT = { regular: "Inter", semibold: "Inter-SemiBold", bold: "Inter-Bold" 
 
 const COLOR = { ink: "#07080A", text: "#2A2D33", muted: "#6B7078", accent: "#1F9A4C", paper: "#F4F4F1", line: "#D6D6D0" } as const;
 
-const PAGE = { width: 595.28, height: 841.89, margin: 40 } as const;
+const PAGE = { width: 595.28, height: 841.89, margin: 40, top: 30, bottom: 64 } as const;
 const CONTENT_WIDTH = PAGE.width - PAGE.margin * 2;
-const TABLE = { no: 22, period: 104 } as const;
-const PHOTO = { width: 76, height: 95 } as const;
+const RIGHT = PAGE.margin + CONTENT_WIDTH;
+/** Colour photo 30x40 mm, as the form requires (1 mm = 2.835 pt). */
+const PHOTO = { width: 85, height: 113.4 } as const;
+const FIELD = { label: 250, gap: 14 } as const;
+const TABLE = { date: 66, pad: 6 } as const;
+const POSITION_X = PAGE.margin + TABLE.pad + TABLE.date * 2;
 
 type Doc = PDFKit.PDFDocument;
 type Column = { readonly x: number; readonly width: number };
 
 const FULL: Column = { x: PAGE.margin, width: CONTENT_WIDTH };
+const VALUE_COL: Column = { x: PAGE.margin + FIELD.label + FIELD.gap, width: CONTENT_WIDTH - FIELD.label - FIELD.gap };
 
 /** pdfkit has no glyph fallback, so typographic hyphens/spaces are normalized. */
 function clean(text: string): string {
@@ -33,142 +40,198 @@ function registerFonts(doc: Doc): void {
   doc.registerFont(FONT.bold, path.join(PDF_DIR, "fonts", "Inter-Bold.ttf"));
 }
 
-function hairline(doc: Doc, y: number, col: Column = FULL): void {
-  doc.moveTo(col.x, y).lineTo(col.x + col.width, y).lineWidth(0.6).strokeColor(COLOR.line).stroke();
+function hairline(doc: Doc, y: number, col: Column = FULL, color: string = COLOR.line): void {
+  doc.moveTo(col.x, y).lineTo(col.x + col.width, y).lineWidth(0.6).strokeColor(color).stroke();
 }
 
-function caps(doc: Doc, text: string, col: Column, y: number, color: string = COLOR.accent): void {
-  doc.font(FONT.bold).fontSize(7.2).fillColor(color);
-  doc.text(clean(text).toUpperCase(), col.x, y, { width: col.width, characterSpacing: 1.3 });
+/** Small label in the muted colour; returns the y below it. */
+function label(doc: Doc, text: string, col: Column, y: number, size = 7): number {
+  doc.font(FONT.regular).fontSize(size).fillColor(COLOR.muted).text(clean(text), col.x, y, { width: col.width, lineGap: 0.8 });
+  return doc.y;
 }
 
-function drawMark(doc: Doc, cx: number, cy: number, half: number): void {
-  doc.save();
-  doc.rotate(45, { origin: [cx, cy] });
-  doc.roundedRect(cx - half, cy - half, half * 2, half * 2, half * 0.32).fill(COLOR.accent);
-  doc.restore();
-  doc.font(FONT.bold).fontSize(half * 1.15).fillColor("#FFFFFF");
-  doc.text("N", cx - half, cy - half * 0.72, { width: half * 2, align: "center" });
-}
-
-function renderTopBar(doc: Doc, data: ResumeData): void {
-  drawMark(doc, PAGE.margin + 11, 36, 8.5);
-  doc.font(FONT.bold).fontSize(8).fillColor(COLOR.ink).text("NANO SUDO", PAGE.margin + 28, 31.5, { characterSpacing: 1.6 });
-  doc.font(FONT.regular).fontSize(7.5).fillColor(COLOR.muted);
-  doc.text("nanosudo.com", PAGE.margin, 32, { width: CONTENT_WIDTH, align: "right", link: "https://nanosudo.com" });
-  hairline(doc, 54);
-  doc.y = 72;
-  void data;
-}
-
-function renderPerson(doc: Doc, data: ResumeData): void {
-  const top = doc.y;
-  const col: Column = { x: PAGE.margin + PHOTO.width + 18, width: CONTENT_WIDTH - PHOTO.width - 18 };
-  doc.save();
-  doc.roundedRect(PAGE.margin, top, PHOTO.width, PHOTO.height, 8).clip();
-  doc.image(PHOTO_PATH, PAGE.margin, top, { width: PHOTO.width, height: PHOTO.height });
-  doc.restore();
-  caps(doc, data.labels.docTitle, col, top + 1);
-  doc.font(FONT.regular).fontSize(7.8).fillColor(COLOR.muted).text(clean(data.labels.docSubtitle), col.x, doc.y + 2, { width: col.width });
-  doc.font(FONT.bold).fontSize(21).fillColor(COLOR.ink).text(clean(data.fullName), col.x, doc.y + 7, { width: col.width });
-  doc.font(FONT.semibold).fontSize(10).fillColor(COLOR.accent).text(clean(data.role), col.x, doc.y + 2, { width: col.width });
-  doc.font(FONT.regular).fontSize(8.5).fillColor(COLOR.text).text(clean(data.location), col.x, doc.y + 5, { width: col.width });
-  doc.fontSize(8.2).text("", col.x, doc.y + 2.5, { width: col.width, continued: true });
-  data.links.forEach((link, index) => {
-    if (index > 0) doc.fillColor(COLOR.muted).text("  ·  ", { continued: true, link: null });
-    doc.fillColor(COLOR.text).text(link.label, { continued: true, link: link.url });
-  });
-  doc.text("", { continued: false, link: null });
-  doc.y = Math.max(doc.y, top + PHOTO.height) + 20;
-}
-
-function renderServiceHead(doc: Doc, data: ResumeData): number {
-  caps(doc, data.labels.serviceTitle, FULL, doc.y);
-  const y = doc.y + 6;
-  doc.rect(PAGE.margin, y, CONTENT_WIDTH, 17).fill(COLOR.paper);
-  const headY = y + 5.5;
-  caps(doc, data.labels.colNo, { x: PAGE.margin + 6, width: TABLE.no }, headY, COLOR.muted);
-  caps(doc, data.labels.colPeriod, { x: PAGE.margin + 6 + TABLE.no, width: TABLE.period }, headY, COLOR.muted);
-  const x = PAGE.margin + 6 + TABLE.no + TABLE.period;
-  caps(doc, data.labels.colPosition, { x, width: PAGE.margin + CONTENT_WIDTH - x }, headY, COLOR.muted);
-  return y + 17;
-}
-
-function renderServiceRow(doc: Doc, entry: ResumeEntry, index: number, top: number): number {
-  const y = top + 7;
-  const x = PAGE.margin + 6 + TABLE.no + TABLE.period;
-  const width = PAGE.margin + CONTENT_WIDTH - x - 4;
-  doc.font(FONT.regular).fontSize(8.5).fillColor(COLOR.muted).text(String(index + 1), PAGE.margin + 6, y + 0.6, { width: TABLE.no });
-  doc.fillColor(COLOR.text).text(clean(entry.period), PAGE.margin + 6 + TABLE.no, y + 0.6, { width: TABLE.period });
-  doc.font(FONT.semibold).fontSize(9.5).fillColor(COLOR.ink).text(clean(entry.title), x, y, { width });
-  doc.font(FONT.regular).fontSize(8.5).fillColor(COLOR.muted).text(clean(entry.organization), x, doc.y + 1.5, { width });
-  entry.points.forEach((point) => {
-    const pointY = doc.y + 2.5;
-    doc.circle(x + 2, pointY + 4.6, 1).fill(COLOR.accent);
-    doc.font(FONT.regular).fontSize(8.5).fillColor(COLOR.text).text(clean(point), x + 9, pointY, { width: width - 9, lineGap: 1 });
-  });
-  const bottom = doc.y + 7;
+function sectionTitle(doc: Doc, text: string, y: number): number {
+  doc.font(FONT.bold).fontSize(8.2).fillColor(COLOR.accent).text(clean(text), PAGE.margin, y, { width: CONTENT_WIDTH, characterSpacing: 0.6 });
+  const bottom = doc.y + 4;
   hairline(doc, bottom);
   return bottom;
 }
 
-function renderEducation(doc: Doc, data: ResumeData, col: Column, top: number): number {
-  caps(doc, data.labels.educationTitle, col, top);
-  doc.y += 6;
-  data.education.forEach((item) => {
-    doc.font(FONT.regular).fontSize(8).fillColor(COLOR.muted).text(clean(item.period), col.x, doc.y, { width: col.width });
-    doc.font(FONT.semibold).fontSize(9).fillColor(COLOR.ink).text(clean(item.title), col.x, doc.y + 1.5, { width: col.width });
-    doc.font(FONT.regular).fontSize(8.5).fillColor(COLOR.text).text(clean(item.organization), col.x, doc.y + 1.5, { width: col.width });
-    doc.fillColor(COLOR.muted).text(clean(item.points.join(" · ")), col.x, doc.y + 1, { width: col.width });
-    doc.y += 8;
+/** Writes clickable links on one flowing line, separated by a middle dot. */
+function linkLine(doc: Doc, links: readonly ResumeLink[], col: Column, y: number, color: string, prefix = ""): void {
+  doc.fillColor(COLOR.muted).text(prefix, col.x, y, { width: col.width, continued: true, lineGap: 1.4 });
+  links.forEach((link, index) => {
+    if (index > 0) doc.fillColor(COLOR.muted).text("  ·  ", { continued: true, link: null });
+    doc.fillColor(color).text(link.label, { continued: index < links.length - 1, link: link.url });
   });
+}
+
+/** Starts a new page when `needed` points do not fit above the footer area; returns the y to continue at. */
+function ensureSpace(doc: Doc, y: number, needed: number): number {
+  if (y + needed <= PAGE.height - PAGE.bottom) return y;
+  doc.addPage();
+  return PAGE.top + 6;
+}
+
+/** Title, full name (the form's first field) with role and contacts on the left, 30x40 mm photo on the right. */
+function renderHeader(doc: Doc, data: ResumeData): number {
+  const top = PAGE.top;
+  const col: Column = { x: PAGE.margin, width: CONTENT_WIDTH - PHOTO.width - 20 };
+  const photoX = RIGHT - PHOTO.width;
+  doc.save();
+  doc.rect(photoX, top, PHOTO.width, PHOTO.height).clip();
+  doc.image(PHOTO_PATH, photoX, top, { cover: [PHOTO.width, PHOTO.height], align: "center", valign: "center" });
+  doc.restore();
+  doc.font(FONT.bold).fontSize(11).fillColor(COLOR.accent).text(clean(data.labels.docTitle), col.x, top + 2, { width: col.width, characterSpacing: 0.8 });
+  const nameField = data.personal[0];
+  const nameY = label(doc, nameField?.label ?? "", col, doc.y + 12) + 2;
+  doc.font(FONT.bold).fontSize(20).fillColor(COLOR.ink).text(clean(data.fullName), col.x, nameY, { width: col.width });
+  doc.font(FONT.semibold).fontSize(10).fillColor(COLOR.text).text(clean(data.role), col.x, doc.y + 2, { width: col.width });
+  doc.font(FONT.regular).fontSize(8.2);
+  linkLine(doc, data.links, col, doc.y + 6, COLOR.text);
+  return Math.max(doc.y, top + PHOTO.height) + 10;
+}
+
+function fieldHeight(doc: Doc, field: ResumeField): number {
+  doc.font(FONT.regular).fontSize(7);
+  const labelHeight = doc.heightOfString(clean(field.label), { width: FIELD.label, lineGap: 0.8 });
+  doc.font(FONT.semibold).fontSize(9);
+  const valueHeight = field.value === null ? 11 : doc.heightOfString(clean(field.value), { width: VALUE_COL.width });
+  return Math.max(labelHeight, valueHeight) + 9;
+}
+
+/** One field of the form: bilingual label on the left, value (or a blank line to fill in) on the right. */
+function renderField(doc: Doc, field: ResumeField, top: number): number {
+  const height = fieldHeight(doc, field);
+  const y = ensureSpace(doc, top, height);
+  label(doc, field.label, { x: PAGE.margin, width: FIELD.label }, y + 5);
+  if (field.value === null) {
+    hairline(doc, y + 15, VALUE_COL, COLOR.muted);
+  } else {
+    doc.font(FONT.semibold).fontSize(9).fillColor(COLOR.ink).text(clean(field.value), VALUE_COL.x, y + 4, { width: VALUE_COL.width });
+  }
+  hairline(doc, y + height);
+  return y + height;
+}
+
+function renderPersonal(doc: Doc, data: ResumeData, top: number): number {
+  hairline(doc, top);
+  let y = top;
+  data.personal.slice(1).forEach((field) => {
+    y = renderField(doc, field, y);
+  });
+  return y;
+}
+
+/** Two-level table head: "Date" over "hired / left", then the position column. */
+function renderServiceHead(doc: Doc, data: ResumeData, top: number): number {
+  const y = sectionTitle(doc, data.labels.sectionService, ensureSpace(doc, top, 130)) + 2;
+  const x = PAGE.margin + TABLE.pad;
+  const positionCol: Column = { x: POSITION_X, width: RIGHT - POSITION_X - TABLE.pad };
+  doc.font(FONT.regular).fontSize(7);
+  const height = Math.max(34, doc.heightOfString(clean(data.labels.colPosition), { width: positionCol.width }) + 12);
+  doc.rect(PAGE.margin, y, CONTENT_WIDTH, height).fill(COLOR.paper);
+  label(doc, data.labels.colDate, { x, width: TABLE.date * 2 - 8 }, y + 5);
+  label(doc, data.labels.colHired, { x, width: TABLE.date - 8 }, y + 15);
+  label(doc, data.labels.colLeft, { x: x + TABLE.date, width: TABLE.date - 8 }, y + 15);
+  label(doc, data.labels.colPosition, positionCol, y + 5);
+  return y + height;
+}
+
+function serviceRowHeight(doc: Doc, entry: ResumeEntry): number {
+  const width = RIGHT - POSITION_X - TABLE.pad;
+  doc.font(FONT.regular).fontSize(8.5);
+  const lines = [entry.organization, ...entry.points].map((text) => doc.heightOfString(clean(text), { width: width - 9 }) + 2.5);
+  const sites = entry.sites ? doc.heightOfString(`${entry.sites.label}: ${entry.sites.links.map((link) => link.label).join("  ·  ")}`, { width: width - 9 }) + 8 : 0;
+  return 26 + lines.reduce((sum, value) => sum + value, 0) + sites;
+}
+
+function renderServiceRow(doc: Doc, entry: ResumeEntry, top: number): number {
+  const y = ensureSpace(doc, top, serviceRowHeight(doc, entry)) + 6;
+  const x = PAGE.margin + TABLE.pad;
+  const width = RIGHT - POSITION_X - TABLE.pad;
+  doc.font(FONT.regular).fontSize(8.5).fillColor(COLOR.text).text(clean(entry.from), x, y + 0.6, { width: TABLE.date - 8 });
+  doc.text(clean(entry.to), x + TABLE.date, y + 0.6, { width: TABLE.date - 8 });
+  const datesBottom = doc.y;
+  doc.font(FONT.semibold).fontSize(9.5).fillColor(COLOR.ink).text(clean(entry.title), POSITION_X, y, { width });
+  doc.font(FONT.regular).fontSize(8.5).fillColor(COLOR.muted).text(clean(entry.organization), POSITION_X, doc.y + 1.5, { width });
+  entry.points.forEach((point) => {
+    const pointY = doc.y + 2.5;
+    doc.circle(POSITION_X + 2, pointY + 4.6, 1).fill(COLOR.accent);
+    doc.font(FONT.regular).fontSize(8.5).fillColor(COLOR.text).text(clean(point), POSITION_X + 9, pointY, { width: width - 9, lineGap: 1 });
+  });
+  if (entry.sites) {
+    doc.font(FONT.regular).fontSize(8.5);
+    linkLine(doc, entry.sites.links, { x: POSITION_X + 9, width: width - 9 }, doc.y + 3, COLOR.accent, `${clean(entry.sites.label)}:  `);
+  }
+  const bottom = Math.max(doc.y, datesBottom) + 6;
+  hairline(doc, bottom);
+  return bottom;
+}
+
+/** HR head block of the form: name line, then signature and date. */
+function renderHrBlock(doc: Doc, data: ResumeData, top: number): number {
+  const nameCol: Column = { x: PAGE.margin, width: 330 };
+  let y = label(doc, data.labels.hrHead, FULL, ensureSpace(doc, top, 80), 7.5) + 16;
+  hairline(doc, y, nameCol, COLOR.muted);
+  y = label(doc, data.labels.hrName, nameCol, y + 3, 6.5) + 16;
+  doc.font(FONT.regular).fontSize(8.5).fillColor(COLOR.text);
+  doc.text(`${clean(data.labels.signature)} __________________   ${clean(data.labels.date)}`, PAGE.margin, y, { width: CONTENT_WIDTH });
   return doc.y;
 }
 
-function renderSkills(doc: Doc, data: ResumeData, col: Column, top: number): number {
-  caps(doc, data.labels.skillsTitle, col, top);
-  doc.font(FONT.regular).fontSize(8.5).fillColor(COLOR.text);
-  doc.text(clean(data.skills.join("  ·  ")), col.x, doc.y + 6, { width: col.width, lineGap: 2.2 });
-  caps(doc, data.labels.languagesTitle, col, doc.y + 12);
-  doc.font(FONT.regular).fontSize(8.5).fillColor(COLOR.text);
-  doc.text(clean(data.languages.join("  ·  ")), col.x, doc.y + 6, { width: col.width });
-  return doc.y;
+function renderCertificate(doc: Doc, item: ResumeCertificate, index: number, top: number): number {
+  const y = ensureSpace(doc, top, 44) + 6;
+  const x = PAGE.margin + TABLE.pad + 20;
+  const width = RIGHT - x - TABLE.pad;
+  doc.font(FONT.regular).fontSize(8.5).fillColor(COLOR.muted).text(String(index + 1), PAGE.margin + TABLE.pad, y + 0.6, { width: 20 });
+  doc.text(clean(item.meta), x, y + 0.6, { width, align: "right" });
+  doc.font(FONT.semibold).fontSize(9.5).fillColor(COLOR.ink).text(clean(item.title), x, y, { width: width - 150 });
+  doc.font(FONT.regular).fontSize(8.5).fillColor(item.url ? COLOR.accent : COLOR.text);
+  doc.text(item.proof, x, doc.y + 2, { width, link: item.url ?? null });
+  const bottom = doc.y + 6;
+  hairline(doc, bottom);
+  return bottom;
 }
 
-function renderSignature(doc: Doc, data: ResumeData): void {
-  const y = PAGE.height - 118;
-  doc.font(FONT.regular).fontSize(7.5).fillColor(COLOR.muted).text(clean(data.labels.note), PAGE.margin, y, { width: CONTENT_WIDTH, lineGap: 1.4 });
-  const lineY = PAGE.height - 62;
-  const slots: readonly (readonly [string, number, number])[] = [
-    [data.labels.signature, PAGE.margin, 190],
-    [data.labels.date, PAGE.margin + 215, 120],
-  ];
-  slots.forEach(([label, x, width]) => {
-    doc.moveTo(x, lineY).lineTo(x + width, lineY).lineWidth(0.6).strokeColor(COLOR.muted).stroke();
-    doc.font(FONT.regular).fontSize(7.5).fillColor(COLOR.muted).text(clean(label), x, lineY + 4, { width });
+/** Additions to the form: certificates with verification links, professional skills, legal note. */
+function renderAppendix(doc: Doc, data: ResumeData, top: number): void {
+  // The additions always start on their own sheet so the certificate list is not split.
+  let y = sectionTitle(doc, data.labels.sectionCourses, ensureSpace(doc, top, PAGE.height));
+  data.certificates.forEach((item, index) => {
+    y = renderCertificate(doc, item, index, y);
   });
-  doc.text(clean(data.labels.stamp), PAGE.margin + 370, lineY - 8, { width: 60 });
-  doc.text(clean(data.labels.footer), PAGE.margin, PAGE.height - 30, {
-    width: CONTENT_WIDTH,
-    align: "right",
-    link: `https://nanosudo.com/${data.locale}/about`,
-    lineBreak: false,
-  });
+  y = sectionTitle(doc, data.labels.sectionSkills, ensureSpace(doc, y + 16, 110));
+  doc.font(FONT.regular).fontSize(8.8).fillColor(COLOR.text).text(clean(data.skills.join("  ·  ")), PAGE.margin, y + 7, { width: CONTENT_WIDTH, lineGap: 2 });
+  label(doc, data.labels.note, FULL, doc.y + 14, 7.2);
+}
+
+/** Every sheet carries the page number and the place for the HR seal (note 2 of the form). */
+function renderPageFooters(doc: Doc, data: ResumeData): void {
+  const range = doc.bufferedPageRange();
+  for (let index = 0; index < range.count; index += 1) {
+    doc.switchToPage(range.start + index);
+    label(doc, data.labels.stamp, { x: RIGHT - 130, width: 130 }, PAGE.height - 52, 7);
+    doc.font(FONT.regular).fontSize(7.2).fillColor(COLOR.muted);
+    doc.text(`${index + 1} / ${range.count}`, PAGE.margin, PAGE.height - 24, { width: 60, lineBreak: false });
+    doc.text(clean(data.labels.footer), PAGE.margin + 60, PAGE.height - 24, {
+      width: CONTENT_WIDTH - 60,
+      align: "right",
+      link: `https://nanosudo.com/${data.locale}/about`,
+      lineBreak: false,
+    });
+  }
 }
 
 function renderBody(doc: Doc, data: ResumeData): void {
-  renderTopBar(doc, data);
-  renderPerson(doc, data);
-  let y = renderServiceHead(doc, data);
-  data.service.forEach((entry, index) => {
-    y = renderServiceRow(doc, entry, index, y);
+  let y = renderPersonal(doc, data, renderHeader(doc, data));
+  y = renderServiceHead(doc, data, y + 16);
+  data.service.forEach((entry) => {
+    y = renderServiceRow(doc, entry, y);
   });
-  const gap = 28;
-  const left: Column = { x: PAGE.margin, width: (CONTENT_WIDTH - gap) / 2 };
-  const right: Column = { x: left.x + left.width + gap, width: left.width };
-  renderEducation(doc, data, left, y + 20);
-  renderSkills(doc, data, right, y + 20);
-  renderSignature(doc, data);
+  y = renderHrBlock(doc, data, y + 14);
+  renderAppendix(doc, data, y + 26);
+  renderPageFooters(doc, data);
 }
 
 export async function generateResumePdf(data: ResumeData): Promise<Buffer> {
@@ -176,7 +239,8 @@ export async function generateResumePdf(data: ResumeData): Promise<Buffer> {
     const doc = new PDFDocument({
       size: "A4",
       margin: 0,
-      info: { Title: `${clean(data.labels.docTitle)} — ${clean(data.fullName)}`, Author: "Sayan Roor", Subject: clean(data.labels.docSubtitle) },
+      bufferPages: true,
+      info: { Title: `${clean(data.labels.docTitle)} — ${clean(data.fullName)}`, Author: "Sayan Roor" },
     });
     const chunks: Buffer[] = [];
     doc.on("data", (chunk) => chunks.push(chunk as Buffer));
