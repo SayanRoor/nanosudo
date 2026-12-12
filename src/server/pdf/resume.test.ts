@@ -2,14 +2,14 @@
 import { describe, expect, it } from "vitest";
 import { createTranslator } from "next-intl";
 
-import { CAREER, CERTIFICATES, buildResumeData, type ResumeData } from "@/features/resume";
+import { CAREER, CERTIFICATES, RESUME_ORGS, buildResumeData, type ResumeData, type ResumeOrg } from "@/features/resume";
 import { locales, type Locale } from "@/i18n/config";
 import { generateResumePdf } from "./resume";
 
-async function loadResume(locale: Locale): Promise<ResumeData> {
+async function loadResume(locale: Locale, org: ResumeOrg = "ip"): Promise<ResumeData> {
   const messages = (await import(`../../../messages/${locale}.json`)).default as Record<string, unknown>;
   const t = createTranslator({ locale, messages });
-  return buildResumeData(locale, (key) => t(key as never));
+  return buildResumeData(locale, (key) => t(key as never), org);
 }
 
 function countPages(pdf: Buffer): number {
@@ -60,8 +60,19 @@ describe.each(locales)("record of service (%s)", (locale) => {
     });
   });
 
-  it("renders a valid two-page PDF", async () => {
-    const pdf = await generateResumePdf(await loadResume(locale));
+  it("names a different organization in each version", async () => {
+    const [too, ip] = await Promise.all(RESUME_ORGS.map((org) => loadResume(locale, org)));
+    expect(too?.personal[1]?.value).toMatch(/Turismo/);
+    expect(too?.personal[1]?.value).not.toMatch(/Tengri/);
+    expect(ip?.personal[1]?.value).toMatch(/Tengri Tech Dev/);
+    expect(ip?.personal[1]?.value).not.toMatch(/Turismo/);
+    expect(too?.service.at(-1)?.organization).not.toBe(ip?.service.at(-1)?.organization);
+    // Earlier positions are identical in both versions.
+    expect(too?.service.slice(0, -1)).toEqual(ip?.service.slice(0, -1));
+  });
+
+  it.each(RESUME_ORGS)("renders a valid two-page PDF (%s)", async (org) => {
+    const pdf = await generateResumePdf(await loadResume(locale, org));
     expect(pdf.subarray(0, 5).toString("latin1")).toBe("%PDF-");
     expect(countPages(pdf)).toBe(2);
   });

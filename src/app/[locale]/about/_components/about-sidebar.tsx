@@ -1,12 +1,12 @@
 "use client";
 
 // Résumé sidebar: portrait, name, role, focus tags and the record-of-service download.
-import type { ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowDown, ArrowRight, Github, Linkedin, Send } from "lucide-react";
 
-import { PROFILE, TAG_KEYS, getResumeFileName, getResumeHref } from "@/features/resume";
+import { DEFAULT_RESUME_ORG, PROFILE, RESUME_ORGS, TAG_KEYS, getResumeFileName, getResumeHref, type ResumeOrg } from "@/features/resume";
 import { locales, type Locale } from "@/i18n/config";
 import { Link } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
@@ -20,7 +20,37 @@ const SOCIALS = [
 const PILL_CLASS =
   "inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-semibold transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.97]";
 
+const PILL_ACTIVE = "border-accent bg-accent text-accent-foreground shadow-soft hover:bg-accent/90 hover:text-accent-foreground";
+const PILL_IDLE = "border-border/70 text-foreground hover:border-accent hover:text-accent";
+
+type OrgSwitchProps = {
+  readonly value: ResumeOrg;
+  readonly onChange: (org: ResumeOrg) => void;
+};
+
+/** Chooses which version of the record of service the language buttons download. */
+function OrgSwitch({ value, onChange }: OrgSwitchProps): ReactElement {
+  const t = useTranslations("about.hero");
+  return (
+    <div role="group" aria-label={t("orgLabel")} className="flex flex-wrap gap-2">
+      {RESUME_ORGS.map((org) => (
+        <button
+          key={org}
+          type="button"
+          aria-pressed={org === value}
+          onClick={() => onChange(org)}
+          className={cn(PILL_CLASS, org === value ? "border-accent bg-accent/10 text-accent" : PILL_IDLE)}
+        >
+          {t(`orgs.${org}`)}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function DownloadRow({ current, label }: { readonly current: Locale; readonly label: string }): ReactElement {
+  const t = useTranslations("about.hero");
+  const [org, setOrg] = useState<ResumeOrg>(DEFAULT_RESUME_ORG);
   const ordered = [current, ...locales.filter((locale) => locale !== current)];
   return (
     <div className="space-y-3">
@@ -29,23 +59,19 @@ function DownloadRow({ current, label }: { readonly current: Locale; readonly la
         {ordered.map((locale) => (
           <a
             key={locale}
-            href={getResumeHref(locale)}
-            download={getResumeFileName(locale)}
+            href={getResumeHref(locale, org)}
+            download={getResumeFileName(locale, org)}
             hrefLang={locale}
             type="application/pdf"
-            aria-label={`${label} — ${locale.toUpperCase()}`}
-            className={cn(
-              PILL_CLASS,
-              locale === current
-                ? "border-accent bg-accent text-accent-foreground shadow-soft hover:bg-accent/90 hover:text-accent-foreground"
-                : "border-border/70 text-foreground hover:border-accent hover:text-accent",
-            )}
+            aria-label={`${label} — ${t(`orgs.${org}`)}, ${locale.toUpperCase()}`}
+            className={cn(PILL_CLASS, locale === current ? PILL_ACTIVE : PILL_IDLE)}
           >
             <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
             {locale.toUpperCase()}
           </a>
         ))}
       </div>
+      <OrgSwitch value={org} onChange={setOrg} />
     </div>
   );
 }
