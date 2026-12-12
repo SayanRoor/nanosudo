@@ -8,6 +8,7 @@ import {
   EXTRA_SKILL_KEYS,
   LANGUAGE_KEYS,
   PROFILE,
+  type ResumeOrg,
   TECH_SKILLS,
   WORK_SITES,
   formatCertificateDate,
@@ -50,6 +51,8 @@ type ResumeLabelKey = (typeof LABEL_KEYS)[number];
 
 export type ResumeData = {
   readonly locale: Locale;
+  /** Organization this version is issued for */
+  readonly org: ResumeOrg;
   readonly fullName: string;
   readonly role: string;
   readonly links: readonly ResumeLink[];
@@ -82,12 +85,12 @@ function buildLinks(): readonly ResumeLink[] {
  * Only the fields that can be filled in are listed: personal identifiers are never published
  * (the PDF is public) and the civil-service-only fields do not apply.
  */
-function buildPersonal(t: ResumeTranslator): readonly ResumeField[] {
+function buildPersonal(t: ResumeTranslator, org: ResumeOrg): readonly ResumeField[] {
   const pdf = (key: string): string => t(`about.resume.pdf.${key}`);
   const graduated = [...EDUCATION].reverse();
   return [
     { label: pdf("fieldFullName"), value: pdf("fullName") },
-    { label: pdf("fieldWorkplace"), value: pdf("valueWorkplace") },
+    { label: pdf("fieldWorkplace"), value: pdf(`workplace.${org}`) },
     { label: pdf("fieldEducation"), value: pdf("valueEducation") },
     { label: pdf("fieldGraduation"), value: graduated.map(({ id, to }) => `${to} — ${t(`about.education.${id}.university`)}`).join("; ") },
     { label: pdf("fieldSpecialty"), value: graduated.map(({ id }) => t(`about.education.${id}.degree`)).join("; ") },
@@ -95,13 +98,15 @@ function buildPersonal(t: ResumeTranslator): readonly ResumeField[] {
   ];
 }
 
-function buildService(t: ResumeTranslator): readonly ResumeEntry[] {
+function buildService(t: ResumeTranslator, org: ResumeOrg): readonly ResumeEntry[] {
+  const orgKey = org === "too" ? "orgToo" : "orgIp";
   const present = t("about.resume.pdf.present");
   return [...CAREER].reverse().map((item) => ({
     from: item.from,
     to: item.to ?? present,
     title: t(`about.career.${item.id}.title`),
-    organization: t(`about.career.${item.id}.org`),
+    // The current position names the organization this version is issued for.
+    organization: t(`about.career.${item.id}.${item.to === null ? orgKey : "org"}`),
     points: getCareerPointKeys(item).map((key) => t(`about.career.${item.id}.${key}`)),
     sites: item.showSites ? { label: t(`about.career.${item.id}.sites`), links: WORK_SITES } : undefined,
   }));
@@ -117,15 +122,16 @@ function buildCertificates(t: ResumeTranslator): readonly ResumeCertificate[] {
   }));
 }
 
-export function buildResumeData(locale: Locale, t: ResumeTranslator): ResumeData {
+export function buildResumeData(locale: Locale, t: ResumeTranslator, org: ResumeOrg): ResumeData {
   const labels = Object.fromEntries(LABEL_KEYS.map((key) => [key, t(`about.resume.pdf.${key}`)])) as Record<ResumeLabelKey, string>;
   return {
     locale,
+    org,
     fullName: t("about.resume.pdf.fullName"),
     role: t("about.hero.role"),
     links: buildLinks(),
-    personal: buildPersonal(t),
-    service: buildService(t),
+    personal: buildPersonal(t, org),
+    service: buildService(t, org),
     skills: [...TECH_SKILLS, ...EXTRA_SKILL_KEYS.map((key) => t(`about.skills.${key}`))],
     certificates: buildCertificates(t),
     labels,

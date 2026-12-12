@@ -111,10 +111,18 @@ export function getCareerPointKeys(item: CareerItem): readonly string[] {
   return Array.from({ length: item.points }, (_, index) => `p${index + 1}`);
 }
 
-export function getResumeHref(locale: Locale): string {
-  return `/api/resume/${locale}`;
+/**
+ * The record of service exists in two versions, one per organization it is issued for:
+ * the LLP (ТОО «Turismo») and the sole proprietorship (ИП Tengri Tech Dev).
+ */
+export const RESUME_ORGS = ["too", "ip"] as const;
+export type ResumeOrg = (typeof RESUME_ORGS)[number];
+export const DEFAULT_RESUME_ORG: ResumeOrg = "ip";
+
+export function getResumeHref(locale: Locale, org: ResumeOrg): string {
+  return `/api/resume/${locale}/${org}`;
 }
 
-export function getResumeFileName(locale: Locale): string {
-  return `Sayan-Roor-Service-Record-${locale.toUpperCase()}.pdf`;
+export function getResumeFileName(locale: Locale, org: ResumeOrg): string {
+  return `Sayan-Roor-Service-Record-${org.toUpperCase()}-${locale.toUpperCase()}.pdf`;
 }

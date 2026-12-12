@@ -1,12 +1,11 @@
-// GET /api/resume/[locale] — localized one-page resume as a downloadable PDF.
-// Prerendered at build time for every locale, so it is served as a static file.
+// GET /api/resume/[locale] — record of service as a PDF in the default (sole proprietorship) version.
+// Kept for links published before the per-organization versions existed.
 import { NextResponse } from "next/server";
-import { createTranslator } from "next-intl";
 import { z } from "zod";
 
-import { buildResumeData, getResumeFileName } from "@/features/resume";
+import { DEFAULT_RESUME_ORG } from "@/features/resume";
 import { locales } from "@/i18n/config";
-import { generateResumePdf } from "@/server/pdf/resume";
+import { createResumeResponse } from "@/server/pdf/resume-response";
 
 export const dynamic = "force-static";
 export const dynamicParams = false;
@@ -24,16 +23,5 @@ export async function GET(_request: Request, context: RouteContext): Promise<Res
   if (!parsed.success) {
     return NextResponse.json({ error: "Unknown locale" }, { status: 404 });
   }
-  const { locale } = parsed.data;
-  const messages = (await import(`../../../../../messages/${locale}.json`)).default as Record<string, unknown>;
-  const t = createTranslator({ locale, messages });
-  const pdf = await generateResumePdf(buildResumeData(locale, (key) => t(key as never)));
-
-  return new Response(new Uint8Array(pdf), {
-    headers: {
-      "Content-Type": "application/pdf",
-      "Content-Disposition": `attachment; filename="${getResumeFileName(locale)}"`,
-      "Cache-Control": "public, max-age=3600, s-maxage=86400",
-    },
-  });
+  return createResumeResponse(parsed.data.locale, DEFAULT_RESUME_ORG);
 }
