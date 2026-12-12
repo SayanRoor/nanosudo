@@ -1,5 +1,5 @@
-// Resume source of truth: profile links, periods, skill groups and featured projects.
-// Shared by the About page and the PDF resume so both always show the same facts.
+// Record-of-service source of truth: profile links, career periods, education and skills.
+// Shared by the About page and the PDF so both always show the same facts.
 import type { Locale } from "@/i18n/config";
 
 export const PROFILE = {
@@ -11,42 +11,49 @@ export const PROFILE = {
   github: "https://github.com/SayanRoor",
 } as const;
 
-export type SkillGroupId = "frontend" | "backend" | "ai" | "integrations" | "devops";
+export type CareerId = "nta" | "nanosudo" | "altynalmas" | "inkai" | "izbasar" | "ziksto";
 
-export type SkillGroup = {
-  readonly id: SkillGroupId;
-  readonly skills: readonly string[];
+export type CareerItem = {
+  readonly id: CareerId;
+  /** MM.YYYY */
+  readonly from: string;
+  /** MM.YYYY, or null while the position is current */
+  readonly to: string | null;
+  /** Number of `about.career.<id>.pN` bullet translations */
+  readonly points: number;
 };
 
-export const SKILL_GROUPS: readonly SkillGroup[] = [
-  { id: "frontend", skills: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Framer Motion"] },
-  { id: "backend", skills: ["Node.js", "NestJS", "tRPC", "Prisma", "PostgreSQL", "Supabase", "Redis"] },
-  { id: "ai", skills: ["Claude API", "ChatGPT", "n8n", "Make.com"] },
-  { id: "integrations", skills: ["CRM", "1C", "Kaspi API", "WhatsApp", "Payload CMS"] },
-  { id: "devops", skills: ["Docker", "Nginx", "Vercel", "Cloudflare"] },
-];
-
-export type ExperienceId = "frontend" | "fullstack" | "independent";
-
-/** `to: null` means the role is current. */
-export const EXPERIENCE_PERIODS: readonly { readonly id: ExperienceId; readonly from: number; readonly to: number | null }[] = [
-  { id: "independent", from: 2024, to: null },
-  { id: "fullstack", from: 2021, to: 2023 },
-  { id: "frontend", from: 2019, to: 2021 },
+/** Newest first. */
+export const CAREER: readonly CareerItem[] = [
+  { id: "nta", from: "10.2025", to: null, points: 2 },
+  { id: "nanosudo", from: "10.2024", to: null, points: 2 },
+  { id: "altynalmas", from: "03.2024", to: "01.2025", points: 0 },
+  { id: "inkai", from: "07.2022", to: "03.2024", points: 2 },
+  { id: "izbasar", from: "09.2020", to: "12.2021", points: 0 },
+  { id: "ziksto", from: "08.2017", to: "07.2018", points: 0 },
 ];
 
 export type EducationId = "bachelor" | "master";
 
-export const EDUCATION_PERIODS: readonly { readonly id: EducationId; readonly from: number; readonly to: number }[] = [
-  { id: "master", from: 2018, to: 2020 },
-  { id: "bachelor", from: 2013, to: 2017 },
+export const EDUCATION: readonly { readonly id: EducationId; readonly from: string; readonly to: string }[] = [
+  { id: "master", from: "2018", to: "2020" },
+  { id: "bachelor", from: "2013", to: "2017" },
 ];
 
-/** Case ids from `cases.projects.*` shown in the resume, newest first. */
-export const RESUME_PROJECT_IDS = ["invite", "rals", "egemen", "kazgazeta", "nativetravel-app"] as const;
+export const TECH_SKILLS = ["TypeScript", "Next.js", "React Native / Expo", "Node.js", "Fastify + tRPC", "PostgreSQL", "Docker", "DevOps"] as const;
+/** Keys of `about.skills.*` for skills that need translation. */
+export const EXTRA_SKILL_KEYS = ["e1", "e2", "e3", "e4"] as const;
+export const LANGUAGE_KEYS = ["ru", "kk", "en"] as const;
+export const FOCUS_KEYS = ["i1", "i2", "i3", "i4"] as const;
+export const MATCH_KEYS = ["r1", "r2", "r3", "r4", "r5", "r6"] as const;
+export const TAG_KEYS = ["t1", "t2", "t3", "t4", "t5"] as const;
 
-export function formatPeriod(from: number, to: number | null, presentLabel: string): string {
-  return `${from} – ${to ?? presentLabel}`;
+export function formatPeriod(from: string, to: string | null, presentLabel: string): string {
+  return `${from} — ${to ?? presentLabel}`;
+}
+
+export function getCareerPointKeys(item: CareerItem): readonly string[] {
+  return Array.from({ length: item.points }, (_, index) => `p${index + 1}`);
 }
 
 export function getResumeHref(locale: Locale): string {
@@ -54,5 +61,5 @@ export function getResumeHref(locale: Locale): string {
 }
 
 export function getResumeFileName(locale: Locale): string {
-  return `Sayan-Roor-Resume-${locale.toUpperCase()}.pdf`;
+  return `Sayan-Roor-Service-Record-${locale.toUpperCase()}.pdf`;
 }

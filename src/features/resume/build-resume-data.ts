@@ -1,37 +1,46 @@
-// Builds the localized resume content from the site translations.
+// Builds the localized record-of-service content from the site translations.
 import type { Locale } from "@/i18n/config";
 import {
-  EDUCATION_PERIODS,
-  EXPERIENCE_PERIODS,
+  CAREER,
+  EDUCATION,
+  EXTRA_SKILL_KEYS,
+  LANGUAGE_KEYS,
   PROFILE,
-  RESUME_PROJECT_IDS,
-  SKILL_GROUPS,
+  TECH_SKILLS,
   formatPeriod,
+  getCareerPointKeys,
 } from "./constants";
 
 export type ResumeEntry = {
   readonly period: string;
   readonly title: string;
-  readonly subtitle?: string;
-  readonly description: string;
+  readonly organization: string;
+  readonly points: readonly string[];
 };
 
 export type ResumeLink = { readonly label: string; readonly url: string };
 
+type ResumeLabelKey =
+  | "docTitle" | "docSubtitle" | "serviceTitle" | "colNo" | "colPeriod" | "colPosition"
+  | "educationTitle" | "skillsTitle" | "languagesTitle" | "note" | "signature" | "date" | "stamp" | "footer";
+
+const LABEL_KEYS: readonly ResumeLabelKey[] = [
+  "docTitle", "docSubtitle", "serviceTitle", "colNo", "colPeriod", "colPosition",
+  "educationTitle", "skillsTitle", "languagesTitle", "note", "signature", "date", "stamp", "footer",
+];
+
 export type ResumeData = {
   readonly locale: Locale;
-  readonly name: string;
+  readonly fullName: string;
   readonly role: string;
   readonly location: string;
   readonly links: readonly ResumeLink[];
-  readonly summary: string;
-  readonly background: string;
-  readonly experience: readonly ResumeEntry[];
+  /** Chronological order, oldest first, as a record of service is kept. */
+  readonly service: readonly ResumeEntry[];
   readonly education: readonly ResumeEntry[];
-  readonly skills: readonly { readonly title: string; readonly items: readonly string[] }[];
-  readonly projects: readonly { readonly title: string; readonly description: string }[];
-  readonly titles: Readonly<Record<"summary" | "experience" | "education" | "skills" | "projects" | "contacts" | "background", string>>;
-  readonly footer: string;
+  readonly skills: readonly string[];
+  readonly languages: readonly string[];
+  readonly labels: Readonly<Record<ResumeLabelKey, string>>;
 };
 
 export type ResumeTranslator = (key: string) => string;
@@ -46,49 +55,40 @@ function buildLinks(): readonly ResumeLink[] {
     { label: stripProtocol(PROFILE.website), url: PROFILE.website },
     { label: stripProtocol(PROFILE.telegram), url: PROFILE.telegram },
     { label: stripProtocol(PROFILE.linkedin), url: PROFILE.linkedin },
-    { label: stripProtocol(PROFILE.github), url: PROFILE.github },
   ];
 }
 
-function buildTitles(t: ResumeTranslator): ResumeData["titles"] {
-  return {
-    summary: t("about.resume.pdf.summaryTitle"),
-    experience: t("about.resume.pdf.experienceTitle"),
-    education: t("about.resume.pdf.educationTitle"),
-    skills: t("about.resume.pdf.skillsTitle"),
-    projects: t("about.resume.pdf.projectsTitle"),
-    contacts: t("about.resume.pdf.contactsTitle"),
-    background: t("about.resume.pdf.backgroundTitle"),
-  };
+function buildService(t: ResumeTranslator): readonly ResumeEntry[] {
+  const present = t("about.career.present");
+  return [...CAREER].reverse().map((item) => ({
+    period: formatPeriod(item.from, item.to, present),
+    title: t(`about.career.${item.id}.title`),
+    organization: t(`about.career.${item.id}.org`),
+    points: getCareerPointKeys(item).map((key) => t(`about.career.${item.id}.${key}`)),
+  }));
+}
+
+function buildEducation(t: ResumeTranslator): readonly ResumeEntry[] {
+  return [...EDUCATION].reverse().map(({ id, from, to }) => ({
+    period: formatPeriod(from, to, ""),
+    title: t(`about.education.${id}.title`),
+    organization: t(`about.education.${id}.university`),
+    points: [t(`about.education.${id}.faculty`)],
+  }));
 }
 
 export function buildResumeData(locale: Locale, t: ResumeTranslator): ResumeData {
-  const present = t("about.experience.present");
+  const labels = Object.fromEntries(LABEL_KEYS.map((key) => [key, t(`about.resume.pdf.${key}`)])) as Record<ResumeLabelKey, string>;
   return {
     locale,
-    name: PROFILE.name,
-    role: t("home.hero.subtitle"),
-    location: t("about.resume.pdf.location"),
+    fullName: t("about.resume.pdf.fullName"),
+    role: t("about.hero.role"),
+    location: t("about.hero.location"),
     links: buildLinks(),
-    summary: t("about.resume.pdf.summary"),
-    background: t("about.resume.pdf.background"),
-    experience: EXPERIENCE_PERIODS.map(({ id, from, to }) => ({
-      period: formatPeriod(from, to, present),
-      title: t(`about.experience.${id}.title`),
-      description: t(`about.experience.${id}.description`),
-    })),
-    education: EDUCATION_PERIODS.map(({ id, from, to }) => ({
-      period: formatPeriod(from, to, present),
-      title: t(`about.education.${id}.title`),
-      subtitle: t(`about.education.${id}.university`),
-      description: t(`about.education.${id}.faculty`),
-    })),
-    skills: SKILL_GROUPS.map(({ id, skills }) => ({ title: t(`about.stack.groups.${id}`), items: skills })),
-    projects: RESUME_PROJECT_IDS.map((id) => ({
-      title: t(`cases.projects.${id}.title`),
-      description: t(`cases.projects.${id}.shortDescription`),
-    })),
-    titles: buildTitles(t),
-    footer: t("about.resume.pdf.footer"),
+    service: buildService(t),
+    education: buildEducation(t),
+    skills: [...TECH_SKILLS, ...EXTRA_SKILL_KEYS.map((key) => t(`about.skills.${key}`))],
+    languages: LANGUAGE_KEYS.map((key) => t(`about.languages.${key}`)),
+    labels,
   };
 }
