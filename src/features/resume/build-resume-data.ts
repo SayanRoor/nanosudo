@@ -38,8 +38,8 @@ export type ResumeCertificate = {
   readonly url?: string;
 };
 
-/** A line of section I. `value: null` leaves a blank line to be filled in by hand. */
-export type ResumeField = { readonly label: string; readonly value: string | null };
+/** A field of the form: bilingual label and its value. */
+export type ResumeField = { readonly label: string; readonly value: string };
 
 const LABEL_KEYS = [
   "docTitle", "photo", "sectionService", "colDate", "colHired", "colLeft", "colPosition",
@@ -77,41 +77,21 @@ function buildLinks(): readonly ResumeLink[] {
   ];
 }
 
-/** Per the form's note 9, a field with no information carries a hyphen. */
-const NOT_APPLICABLE = "-";
-
 /**
- * Fields in the order of the current form (Annex 2 to Order No. 158 of 10.09.2021).
- * Personal facts (IIN, birth, ethnicity, awards, rank, seniority, marital status) are never
- * published: the PDF is public, so those lines stay blank and are filled in by hand.
- * Fields that exist only for civil servants carry a hyphen.
+ * Fields in the order of the official form (Annex 2 to Order No. 158 of 10.09.2021).
+ * Only the fields that can be filled in are listed: personal identifiers are never published
+ * (the PDF is public) and the civil-service-only fields do not apply.
  */
 function buildPersonal(t: ResumeTranslator): readonly ResumeField[] {
   const pdf = (key: string): string => t(`about.resume.pdf.${key}`);
   const graduated = [...EDUCATION].reverse();
-  const blank = (key: string): ResumeField => ({ label: pdf(key), value: null });
-  const hyphen = (key: string): ResumeField => ({ label: pdf(key), value: NOT_APPLICABLE });
   return [
     { label: pdf("fieldFullName"), value: pdf("fullName") },
     { label: pdf("fieldWorkplace"), value: pdf("valueWorkplace") },
-    blank("fieldIin"),
-    blank("fieldBirthDate"),
-    blank("fieldBirthPlace"),
-    blank("fieldNationality"),
     { label: pdf("fieldEducation"), value: pdf("valueEducation") },
     { label: pdf("fieldGraduation"), value: graduated.map(({ id, to }) => `${to} — ${t(`about.education.${id}.university`)}`).join("; ") },
     { label: pdf("fieldSpecialty"), value: graduated.map(({ id }) => t(`about.education.${id}.degree`)).join("; ") },
     { label: pdf("fieldLanguages"), value: LANGUAGE_KEYS.map((key) => t(`about.languages.${key}`)).join(", ") },
-    blank("fieldDegree"),
-    blank("fieldAwards"),
-    hyphen("fieldClearance"),
-    blank("fieldRank"),
-    hyphen("fieldDiscipline"),
-    hyphen("fieldCorruption"),
-    blank("fieldSeniority"),
-    hyphen("fieldOath"),
-    hyphen("fieldCivilSeniority"),
-    blank("fieldFamily"),
   ];
 }
 

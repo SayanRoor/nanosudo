@@ -468,24 +468,10 @@
         "docTitle": "RECORD OF SERVICE",
         "fieldFullName": "Full name",
         "fieldWorkplace": "Place of work, position, category",
-        "fieldIin": "IIN (individual identification number)",
-        "fieldBirthDate": "Date of birth",
-        "fieldBirthPlace": "Place of birth",
-        "fieldNationality": "Ethnicity",
         "fieldEducation": "Education",
         "fieldGraduation": "Year of graduation and name of the educational institution",
         "fieldSpecialty": "Specialty",
         "fieldLanguages": "Foreign languages",
-        "fieldDegree": "Academic degree, academic title",
-        "fieldAwards": "State awards, honorary titles and jubilee medals",
-        "fieldClearance": "Results of the special check",
-        "fieldRank": "Military or special rank, class rank, qualification class, diplomatic rank (year)",
-        "fieldDiscipline": "Disciplinary penalties for misconduct discrediting the civil service",
-        "fieldCorruption": "Administrative penalties for corruption offences",
-        "fieldSeniority": "Total length of service",
-        "fieldOath": "Date of the civil servant oath",
-        "fieldCivilSeniority": "Length of civil service",
-        "fieldFamily": "Marital status",
         "sectionService": "EMPLOYMENT HISTORY",
         "colDate": "Date",
         "colHired": "hired",
@@ -501,13 +487,13 @@
         "sectionSkills": "Professional skills",
         "fullName": "Roor Sayan",
         "present": "present",
-        "valueWorkplace": "Tengri Tech Dev sole proprietorship (NanoSudo), Almaty — Full-stack developer",
+        "valueWorkplace": "Tengri Tech Dev sole proprietorship (NanoSudo), Turismo LLP, Almaty — Full-stack developer",
         "valueEducation": "Higher: bachelor's and master's degrees",
         "note": "A record of service (posluzhnoy spisok) within the meaning of Article 35 of the Labour Code of the Republic of Kazakhstan is a list of information on an employee's work and employment history. Self-compiled; as a document confirming employment it is valid when signed by the employer and stamped by the organization (if it has a seal).",
         "footer": "Latest version: nanosudo.com/en/about"
       }
     },
-    "lead": "An engineer by training, I went from design engineering to maintenance and production planning in uranium and gold mining and the Samruk-Kazyna Corporate University \"Izbasar\" leadership programme, then moved into software. Since October 2024 I have been building web apps and AI automation for businesses as NanoSudo, and since October 2025 I have designed and built the Native Travel App (NTA) platform myself — web, mobile app, backend and AI layer.",
+    "lead": "An engineer by training, I went from engineering to maintenance and production planning in uranium and gold mining and the Samruk-Kazyna Corporate University \"Izbasar\" leadership programme, then moved into software. Since October 2024 I have been building web apps and AI automation for businesses as NanoSudo, and since October 2025 I have designed and built the Native Travel App (NTA) platform myself — web, mobile app, backend and AI layer.",
     "focus": {
       "label": "what I do",
       "i1": "End-to-end web applications: from architecture to launch",
@@ -536,7 +522,7 @@
         "need": "Working with corporate clients and the public sector"
       },
       "r5": {
-        "skill": "Design engineer",
+        "skill": "Engineer",
         "need": "An engineering approach to system architecture"
       },
       "r6": {
@@ -549,7 +535,7 @@
       "present": "present",
       "fullstack": {
         "title": "Full-stack developer",
-        "org": "NanoSudo, Almaty · since 01.2026 — Tengri Tech Dev (sole proprietorship)",
+        "org": "NanoSudo, Almaty · since 01.2026 — Tengri Tech Dev (sole proprietorship) · Turismo LLP",
         "p1": "Development and maintenance of web applications: architecture, REST API, databases",
         "p2": "Integration of third-party services and APIs, business process automation",
         "p3": "Performance optimization, CI/CD and deployment",
@@ -569,7 +555,7 @@
         "org": "Samruk-Kazyna Corporate University, Astana"
       },
       "ziksto": {
-        "title": "Design engineer",
+        "title": "Engineer",
         "org": "Ziksto JSC, North Kazakhstan region"
       }
     },

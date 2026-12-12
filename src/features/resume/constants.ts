@@ -1,7 +1,6 @@
 // Record-of-service source of truth: profile links, career periods, education and skills.
 // Shared by the About page and the PDF so both always show the same facts.
 import type { Locale } from "@/i18n/config";
-import { PORTFOLIO_PROJECTS } from "@/lib/portfolio-data";
 
 export const PROFILE = {
   name: "Sayan Roor",
@@ -52,13 +51,15 @@ export const TAG_KEYS = ["t1", "t2", "t3", "t4", "t5"] as const;
 
 export type SiteLink = { readonly label: string; readonly url: string };
 
-function toSiteLabel(url: string): string {
-  return url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/.*$/, "");
-}
-
-/** Work and maintained sites: every public case with a live URL, plus this site. */
+/** Work and maintained sites, in the order they are listed: .kz sites first. */
 export const WORK_SITES: readonly SiteLink[] = [
-  ...PORTFOLIO_PROJECTS.flatMap((project) => (project.url ? [{ label: toSiteLabel(project.url), url: project.url }] : [])),
+  { label: "aimaq.kz", url: "https://www.aimaq.kz/" },
+  { label: "invite.kz", url: "https://invite.kz" },
+  { label: "rals.kz", url: "https://rals.kz" },
+  { label: "egemen.kz", url: "https://egemen.kz" },
+  { label: "kazpravda.kz", url: "https://kazpravda.kz" },
+  { label: "kazgazeta.kz", url: "https://kazgazeta.kz" },
+  { label: "nativetravel.app", url: "https://nativetravel.app/" },
   { label: "nanosudo.com", url: PROFILE.website },
 ];
 
