@@ -406,11 +406,23 @@
     "hero": {
       "label": "who i am",
       "title": "From education to independent development",
-      "description": "I build web apps that solve business problems and deliver measurable results. From code to launch — full development cycle."
+      "description": "I build web apps that solve business problems and deliver measurable results. From code to launch — full development cycle.",
+      "name": "Sayan Roor",
+      "status": "Open to new projects",
+      "photoAlt": "Sayan Roor wearing a Nano Sudo hoodie",
+      "downloadResume": "Download résumé",
+      "discuss": "Discuss a project",
+      "facts": {
+        "since": "Building software since 2019",
+        "degree": "Master of Engineering and Technology",
+        "location": "Almaty · working worldwide"
+      }
     },
     "sections": {
       "education": "Education",
-      "experience": "Experience"
+      "experience": "Experience",
+      "label": "journey",
+      "title": "Experience and education"
     },
     "pdf": {
       "view": "View document",
@@ -444,7 +456,8 @@
       "independent": {
         "title": "Independent Developer",
         "description": "Hobby became profession. End‑to‑end delivery from design to launch. Next.js, TypeScript, CRM/1C/Kaspi integrations. Focus on conversion and performance."
-      }
+      },
+      "present": "present"
     },
     "philosophy": {
       "title": "Character & Thinking",
@@ -456,14 +469,49 @@
       "highlight1": "My goal is not to be noticeable.",
       "highlight2": "My goal is to be precise.",
       "p5": "I value clarity, structure, independent thinking, and inner harmony. I work not for approval, but for the quality and durability of the result.",
-      "p6": "I don't control reality — I study its laws and try to act in accordance with them."
+      "p6": "I don't control reality — I study its laws and try to act in accordance with them.",
+      "label": "mindset"
     },
     "story": {
       "title": "How I became a developer",
       "p1": "Before development, I worked in the quasi‑public sector — at <kaz>Kazatomprom</kaz>, <alt>Altynalmas</alt> and <sk>Samruk‑Kazyna</sk>. This was experience in large organizations with strict requirements and responsibility.",
       "p2": "Over time, I realized I wanted to do what brings measurable outcomes. I burned out from bureaucracy and processes that didn’t help business. I decided to turn development into my main occupation — a hobby into a profession.",
       "p3": "This path taught me responsibility, work on large projects and how business processes should function in practice. Now every project is a tool to achieve goals.",
-      "p4": "I work for results and value time and quality. Your project is an opportunity to create something that truly helps."
+      "p4": "I work for results and value time and quality. Your project is an opportunity to create something that truly helps.",
+      "label": "story"
+    },
+    "stack": {
+      "label": "stack",
+      "title": "What I work with",
+      "description": "The whole cycle in one pair of hands: from interface and database to integrations, AI automation and deployment.",
+      "groups": {
+        "frontend": "Frontend",
+        "backend": "Backend & data",
+        "ai": "AI & automation",
+        "integrations": "Integrations",
+        "devops": "Infrastructure"
+      }
+    },
+    "resume": {
+      "label": "résumé",
+      "title": "Résumé as PDF",
+      "description": "One A4 page: experience, stack, projects and contacts. Built from the site data, so it is always up to date.",
+      "download": "Download PDF",
+      "otherLanguages": "In another language:",
+      "meta": "PDF · A4 · 1 page",
+      "pdf": {
+        "summaryTitle": "Profile",
+        "summary": "Full-stack developer and AI expert based in Almaty. Building software since 2019: end-to-end web applications with Next.js, TypeScript and Node.js, integrations with CRM, 1C and Kaspi API, AI automation with Claude API, n8n and Make.com.",
+        "experienceTitle": "Experience",
+        "educationTitle": "Education",
+        "skillsTitle": "Stack",
+        "projectsTitle": "Projects",
+        "contactsTitle": "Contact",
+        "backgroundTitle": "Before development",
+        "background": "Worked in quasi-public sector companies: Kazatomprom, Altynalmas, Samruk-Kazyna. Experience in large organizations with strict requirements and responsibility.",
+        "location": "Almaty, Kazakhstan",
+        "footer": "Latest version: nanosudo.com/en/about"
+      }
     }
   },
   "contact": {
