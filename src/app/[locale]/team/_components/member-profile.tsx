@@ -1,26 +1,26 @@
 "use client";
 
-// Résumé intro: lead paragraph, what I do, and how past experience maps to client tasks.
+// Résumé intro of a team member: lead paragraph, what they do, and how past experience maps to client tasks.
 import type { ReactElement, ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowRight } from "lucide-react";
 
-import { FOCUS_KEYS, MATCH_KEYS } from "@/features/resume";
+import type { TeamMember } from "@/features/team";
 
 export function ResumeLabel({ children }: { readonly children: ReactNode }): ReactElement {
-  return <h2 className="font-mono text-xs font-bold uppercase tracking-[0.22em] text-accent">{children}</h2>;
+  return <h3 className="font-mono text-xs font-bold uppercase tracking-[0.22em] text-accent">{children}</h3>;
 }
 
-function FocusList(): ReactElement {
+function FocusList({ items }: { readonly items: TeamMember["focus"] }): ReactElement {
   const t = useTranslations("about.focus");
   return (
     <section className="space-y-5">
       <ResumeLabel>{t("label")}</ResumeLabel>
       <ul className="grid gap-x-10 gap-y-3 sm:grid-cols-2">
-        {FOCUS_KEYS.map((key) => (
-          <li key={key} className="relative pl-5 leading-relaxed text-foreground">
+        {items.map((item) => (
+          <li key={item} className="relative pl-5 leading-relaxed text-foreground">
             <span aria-hidden="true" className="absolute left-0 top-[0.6em] h-1.5 w-1.5 rotate-45 rounded-[1px] bg-accent" />
-            {t(key)}
+            {item}
           </li>
         ))}
       </ul>
@@ -28,7 +28,7 @@ function FocusList(): ReactElement {
   );
 }
 
-function MatchTable(): ReactElement {
+function MatchTable({ rows }: { readonly rows: TeamMember["match"] }): ReactElement {
   const t = useTranslations("about.match");
   return (
     <section className="space-y-5">
@@ -45,13 +45,13 @@ function MatchTable(): ReactElement {
             </tr>
           </thead>
           <tbody>
-            {MATCH_KEYS.map((key) => (
-              <tr key={key} className="flex flex-col border-b border-border/60 last:border-b-0 sm:table-row">
-                <td className="px-6 pb-1 pt-4 align-top leading-relaxed text-foreground sm:py-4">{t(`${key}.skill`)}</td>
+            {rows.map((row) => (
+              <tr key={row.skill} className="flex flex-col border-b border-border/60 last:border-b-0 sm:table-row">
+                <td className="px-6 pb-1 pt-4 align-top leading-relaxed text-foreground sm:py-4">{row.skill}</td>
                 <td className="px-6 pb-4 pt-1 align-top font-semibold leading-relaxed text-accent sm:py-4">
                   <span className="flex gap-2.5">
                     <ArrowRight className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
-                    {t(`${key}.need`)}
+                    {row.need}
                   </span>
                 </td>
               </tr>
@@ -63,13 +63,12 @@ function MatchTable(): ReactElement {
   );
 }
 
-export function AboutProfile(): ReactElement {
-  const t = useTranslations("about");
+export function MemberProfile({ member }: { readonly member: TeamMember }): ReactElement {
   return (
     <>
-      <p className="border-l-2 border-accent pl-6 text-lg leading-relaxed text-foreground md:text-xl md:leading-relaxed">{t("lead")}</p>
-      <FocusList />
-      <MatchTable />
+      <p className="border-l-2 border-accent pl-6 text-lg leading-relaxed text-foreground md:text-xl md:leading-relaxed">{member.lead}</p>
+      <FocusList items={member.focus} />
+      <MatchTable rows={member.match} />
     </>
   );
 }

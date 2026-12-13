@@ -1,63 +1,50 @@
 "use client";
 
-// Résumé body: employment history with work sites, education with diploma previews,
-// skills, languages and certificates with verification links.
+// Résumé body of a team member: employment history with work sites, education with diploma
+// previews, skills, languages and certificates with verification links.
 import type { ReactElement } from "react";
 import { useTranslations } from "next-intl";
 import { ExternalLink } from "lucide-react";
 
-import {
-  CAREER,
-  CERTIFICATES,
-  EDUCATION,
-  EXTRA_SKILL_KEYS,
-  LANGUAGE_KEYS,
-  TECH_SKILLS,
-  WORK_SITES,
-  formatCertificateDate,
-  formatPeriod,
-  getCertificateProof,
-  getCareerPointKeys,
-  type CareerItem,
-} from "@/features/resume";
+import { formatCertificateDate, getCertificateProof, type Certificate, type SiteLink } from "@/features/resume";
+import type { TeamEducation, TeamJob, TeamMember } from "@/features/team";
 import { DocumentViewer } from "../document-viewer";
-import { ResumeLabel } from "./about-profile";
+import { ResumeLabel } from "./member-profile";
 
-const UNIVERSITY_URL = "https://ku.edu.kz/";
 const DIPLOMA_SIZE = { width: 1800, height: 1272 } as const;
 const PERIOD_CLASS = "font-mono text-xs tracking-wide text-muted-foreground";
 const CHIP_CLASS = "rounded-full border border-border/60 bg-surface/60 px-3 py-1.5 text-sm text-foreground";
+const ITEM_TITLE_CLASS = "font-heading text-lg normal-case leading-snug";
 
-function CareerRow({ item }: { readonly item: CareerItem }): ReactElement {
-  const t = useTranslations("about.career");
+function CareerRow({ job }: { readonly job: TeamJob }): ReactElement {
   return (
     <li className="grid gap-x-8 gap-y-2 border-b border-border/60 py-6 first:pt-0 last:border-b-0 last:pb-0 sm:grid-cols-[150px_1fr]">
-      <p className={`${PERIOD_CLASS} sm:pt-1`}>{formatPeriod(item.from, item.to, t("present"))}</p>
+      <p className={`${PERIOD_CLASS} sm:pt-1`}>{job.when}</p>
       <div className="space-y-1.5">
-        <h3 className="font-heading text-lg normal-case leading-snug">{t(`${item.id}.title`)}</h3>
-        <p className="text-muted-foreground">{t(`${item.id}.org`)}</p>
-        {item.points > 0 ? (
+        <h4 className={ITEM_TITLE_CLASS}>{job.title}</h4>
+        <p className="text-muted-foreground">{job.org}</p>
+        {job.points.length > 0 ? (
           <ul className="space-y-1 pt-1.5">
-            {getCareerPointKeys(item).map((key) => (
-              <li key={key} className="relative pl-5 text-sm leading-relaxed text-foreground/90">
+            {job.points.map((point) => (
+              <li key={point} className="relative pl-5 text-sm leading-relaxed text-foreground/90">
                 <span aria-hidden="true" className="absolute left-0 top-[0.65em] h-1.5 w-1.5 rounded-full border border-accent" />
-                {t(`${item.id}.${key}`)}
+                {point}
               </li>
             ))}
           </ul>
         ) : null}
-        {item.showSites ? <WorkSites label={t(`${item.id}.sites`)} /> : null}
+        {job.sites ? <WorkSites label={job.sites.label} links={job.sites.links} /> : null}
       </div>
     </li>
   );
 }
 
-function WorkSites({ label }: { readonly label: string }): ReactElement {
+function WorkSites({ label, links }: { readonly label: string; readonly links: readonly SiteLink[] }): ReactElement {
   return (
     <div className="space-y-2.5 pt-3">
       <p className="text-sm text-muted-foreground">{label}</p>
       <ul className="flex flex-wrap gap-2">
-        {WORK_SITES.map((site) => (
+        {links.map((site) => (
           <li key={site.url}>
             <a href={site.url} target="_blank" rel="noopener noreferrer" className={`${CHIP_CLASS} inline-flex items-center gap-1.5 transition-colors hover:border-accent hover:text-accent`}>
               {site.label}
@@ -70,16 +57,16 @@ function WorkSites({ label }: { readonly label: string }): ReactElement {
   );
 }
 
-function CertificateList(): ReactElement {
+function CertificateList({ certificates }: { readonly certificates: readonly Certificate[] }): ReactElement {
   const t = useTranslations("about.certificates");
   return (
     <section className="space-y-6">
       <ResumeLabel>{t("label")}</ResumeLabel>
       <ol>
-        {CERTIFICATES.map((certificate) => (
+        {certificates.map((certificate) => (
           <li key={certificate.id} className="grid gap-x-8 gap-y-1 border-b border-border/60 py-4 first:pt-0 last:border-b-0 last:pb-0 sm:grid-cols-[1fr_auto]">
             <div className="min-w-0 space-y-1">
-              <h3 className="font-heading text-base normal-case leading-snug">{certificate.title}</h3>
+              <h4 className="font-heading text-base normal-case leading-snug">{certificate.title}</h4>
               {certificate.url ? (
                 <a href={certificate.url} target="_blank" rel="noopener noreferrer" className="inline-flex max-w-full items-center gap-1.5 break-all font-mono text-xs text-accent hover:text-accent/80">
                   {getCertificateProof(certificate, t("number"))}
@@ -99,71 +86,67 @@ function CertificateList(): ReactElement {
   );
 }
 
-function EducationList(): ReactElement {
-  const t = useTranslations("about.education");
+function EducationItem({ item }: { readonly item: TeamEducation }): ReactElement {
+  return (
+    <li className="space-y-1.5">
+      <p className={PERIOD_CLASS}>{item.period}</p>
+      <h4 className={ITEM_TITLE_CLASS}>{item.title}</h4>
+      {item.orgUrl ? (
+        <a href={item.orgUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:text-accent/80">
+          {item.org}
+          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+        </a>
+      ) : (
+        <p className="text-sm font-medium text-foreground">{item.org}</p>
+      )}
+      {item.note ? <p className="text-sm text-muted-foreground">{item.note}</p> : null}
+      {item.documentId ? (
+        <DocumentViewer title={item.title} pdfUrl={`/documents/${item.documentId}-diploma.pdf`} imageUrl={`/documents/${item.documentId}-diploma.webp`} imageWidth={DIPLOMA_SIZE.width} imageHeight={DIPLOMA_SIZE.height} />
+      ) : null}
+    </li>
+  );
+}
+
+function ChipSection({ label, items }: { readonly label: string; readonly items: readonly string[] }): ReactElement {
   return (
     <section className="space-y-5">
-      <ResumeLabel>{t("label")}</ResumeLabel>
-      <ul className="space-y-6">
-        {EDUCATION.map(({ id, from, to }) => (
-          <li key={id} className="space-y-1.5">
-            <p className={PERIOD_CLASS}>{formatPeriod(from, to, "")}</p>
-            <h3 className="font-heading text-lg normal-case leading-snug">{t(`${id}.title`)}</h3>
-            <a href={UNIVERSITY_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:text-accent/80">
-              {t(`${id}.university`)}
-              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
-            <p className="text-sm text-muted-foreground">{t(`${id}.faculty`)}</p>
-            <DocumentViewer title={t(`${id}.title`)} pdfUrl={`/documents/${id}-diploma.pdf`} imageUrl={`/documents/${id}-diploma.webp`} imageWidth={DIPLOMA_SIZE.width} imageHeight={DIPLOMA_SIZE.height} />
-          </li>
+      <ResumeLabel>{label}</ResumeLabel>
+      <ul className="flex flex-wrap gap-2">
+        {items.map((item) => (
+          <li key={item} className={CHIP_CLASS}>{item}</li>
         ))}
       </ul>
     </section>
   );
 }
 
-function SkillsAndLanguages(): ReactElement {
+export function MemberRecord({ member }: { readonly member: TeamMember }): ReactElement {
   const t = useTranslations("about");
-  const skills = [...TECH_SKILLS, ...EXTRA_SKILL_KEYS.map((key) => t(`skills.${key}`))];
-  return (
-    <div className="space-y-10">
-      <section className="space-y-5">
-        <ResumeLabel>{t("skills.label")}</ResumeLabel>
-        <ul className="flex flex-wrap gap-2">
-          {skills.map((skill) => (
-            <li key={skill} className={CHIP_CLASS}>{skill}</li>
-          ))}
-        </ul>
-      </section>
-      <section className="space-y-5">
-        <ResumeLabel>{t("languages.label")}</ResumeLabel>
-        <ul className="flex flex-wrap gap-2">
-          {LANGUAGE_KEYS.map((key) => (
-            <li key={key} className={CHIP_CLASS}>{t(`languages.${key}`)}</li>
-          ))}
-        </ul>
-      </section>
-    </div>
-  );
-}
-
-export function AboutRecord(): ReactElement {
-  const t = useTranslations("about.career");
   return (
     <>
       <section className="space-y-6">
-        <ResumeLabel>{t("label")}</ResumeLabel>
+        <ResumeLabel>{t("career.label")}</ResumeLabel>
         <ol>
-          {CAREER.map((item) => (
-            <CareerRow key={item.id} item={item} />
+          {member.jobs.map((job) => (
+            <CareerRow key={`${job.when}-${job.org}`} job={job} />
           ))}
         </ol>
       </section>
       <div className="grid gap-12 md:grid-cols-2">
-        <EducationList />
-        <SkillsAndLanguages />
+        <section className="space-y-5">
+          <ResumeLabel>{t("education.label")}</ResumeLabel>
+          <ul className="space-y-6">
+            {member.education.map((item) => (
+              <EducationItem key={`${item.period}-${item.title}`} item={item} />
+            ))}
+          </ul>
+        </section>
+        <div className="space-y-10">
+          <ChipSection label={t("skills.label")} items={member.skills} />
+          {member.languages.length > 0 ? <ChipSection label={t("languages.label")} items={member.languages} /> : null}
+        </div>
       </div>
-      <CertificateList />
+      {member.certificates.length > 0 ? <CertificateList certificates={member.certificates} /> : null}
     </>
   );
 }

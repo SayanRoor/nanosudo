@@ -3,11 +3,11 @@ import { getTranslations } from 'next-intl/server';
 import { generateMetadata as generateBaseMetadata } from '@/lib/metadata';
 import { routing } from '@/i18n/routing';
 
-type AboutPageMetadataProps = {
+type TeamPageMetadataProps = {
   readonly params: Promise<{ readonly locale: string }>;
 };
 
-export async function generateMetadata({ params }: AboutPageMetadataProps): Promise<Metadata> {
+export async function generateMetadata({ params }: TeamPageMetadataProps): Promise<Metadata> {
   const { locale } = await params;
   
   if (!routing.locales.includes(locale as (typeof routing.locales)[number])) {
@@ -17,16 +17,17 @@ export async function generateMetadata({ params }: AboutPageMetadataProps): Prom
   const t = await getTranslations({ locale });
 
   return generateBaseMetadata({
-    title: t('about.hero.title', { defaultValue: 'О себе' }),
-    description: t('about.hero.description', { defaultValue: 'Путь от обучения к независимой разработке. Опыт работы в квазигоссекторе и переход к full-stack разработке.' }),
+    title: t('team.meta.title'),
+    description: t('team.meta.description'),
     locale,
-    url: `https://nanosudo.com/${locale}/about`,
+    url: `https://nanosudo.com/${locale}/team`,
     keywords: [
       'full-stack разработчик казахстан',
       'опытный веб-разработчик алматы',
       'разработчик next.js казахстан',
       'ии-эксперт казахстан',
-      'фрилансер разработчик казахстан',
+      'команда разработчиков казахстан',
+      'инженер данных казахстан',
     ],
   });
 }

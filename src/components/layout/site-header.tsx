@@ -16,7 +16,7 @@ const NAV_LINKS: Array<{ readonly href: string; readonly labelKey: string }> = [
   { href: "/services", labelKey: "common.nav.services" },
   { href: "/cases", labelKey: "common.nav.cases" },
   { href: "/blog", labelKey: "common.nav.blog" },
-  { href: "/about", labelKey: "common.nav.about" },
+  { href: "/team", labelKey: "common.nav.about" },
 ];
 
 const BRIEF_ROUTE = "/brief";

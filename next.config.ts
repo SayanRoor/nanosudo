@@ -32,6 +32,13 @@ const nextConfig: NextConfig = {
   experimental: {
     optimizePackageImports: ['framer-motion', 'lucide-react'],
   },
+  async redirects() {
+    // The About page became the Team page.
+    return [
+      { source: '/about', destination: '/team', permanent: true },
+      { source: '/:locale(ru|en|kk)/about', destination: '/:locale/team', permanent: true },
+    ];
+  },
   async headers() {
     // CSP is handled in middleware (nonce-based, per-request)
     const securityHeaders = [

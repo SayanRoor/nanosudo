@@ -15,7 +15,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 1,
     },
     {
-      url: `${BASE_URL}/${locale}/about`,
+      url: `${BASE_URL}/${locale}/team`,
       lastModified: new Date(),
       changeFrequency: 'monthly' as const,
       priority: 0.8,

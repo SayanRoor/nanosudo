@@ -119,10 +119,12 @@ export const RESUME_ORGS = ["too", "ip"] as const;
 export type ResumeOrg = (typeof RESUME_ORGS)[number];
 export const DEFAULT_RESUME_ORG: ResumeOrg = "ip";
 
-export function getResumeHref(locale: Locale, org: ResumeOrg): string {
-  return `/api/resume/${locale}/${org}`;
+/** Record of service of a team member; `memberId` is one of TEAM_MEMBER_IDS. */
+export function getResumeHref(locale: Locale, org: ResumeOrg, memberId: string): string {
+  return `/api/team/${memberId}/${locale}/${org}`;
 }
 
-export function getResumeFileName(locale: Locale, org: ResumeOrg): string {
-  return `Sayan-Roor-Service-Record-${org.toUpperCase()}-${locale.toUpperCase()}.pdf`;
+/** `fileSlug` is the member's Latin name, e.g. "Sayan-Roor". */
+export function getResumeFileName(locale: Locale, org: ResumeOrg, fileSlug: string): string {
+  return `${fileSlug}-Service-Record-${org.toUpperCase()}-${locale.toUpperCase()}.pdf`;
 }
