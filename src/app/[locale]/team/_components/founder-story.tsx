@@ -1,6 +1,6 @@
 "use client";
 
-// Personal story (how I became a developer) and the way I think about work.
+// The founder's personal story (how Sayan became a developer) and the way he thinks about work.
 import type { ReactElement, ReactNode } from "react";
 import { motion } from "framer-motion";
 import { useTranslations } from "next-intl";
@@ -78,7 +78,7 @@ function PhilosophyBlock(): ReactElement {
   );
 }
 
-export function AboutStory(): ReactElement {
+export function FounderStory(): ReactElement {
   return (
     <section className="py-section">
       <Container className="space-y-20 md:space-y-28">

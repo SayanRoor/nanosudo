@@ -7,9 +7,11 @@ import path from "node:path";
 import PDFDocument from "pdfkit";
 
 import type { ResumeCertificate, ResumeData, ResumeEntry, ResumeField, ResumeLink } from "@/features/resume";
+import type { TeamMemberId } from "@/features/team";
 
 const PDF_DIR = path.join(process.cwd(), "src", "server", "pdf");
-const PHOTO_PATH = path.join(PDF_DIR, "assets", "sayan-roor.jpg");
+/** Portrait of each member in ./assets */
+const PHOTO_FILE: Readonly<Record<TeamMemberId, string>> = { sayan: "sayan-roor.jpg", tore: "tore.jpg", alexander: "alexander.jpg", sandal: "sandal.jpg" };
 const FONT = { regular: "Inter", semibold: "Inter-SemiBold", bold: "Inter-Bold" } as const;
 
 const COLOR = { ink: "#07080A", text: "#2A2D33", muted: "#6B7078", accent: "#1F9A4C", paper: "#F4F4F1", line: "#D6D6D0" } as const;
@@ -80,7 +82,7 @@ function renderHeader(doc: Doc, data: ResumeData): number {
   const photoX = RIGHT - PHOTO.width;
   doc.save();
   doc.rect(photoX, top, PHOTO.width, PHOTO.height).clip();
-  doc.image(PHOTO_PATH, photoX, top, { cover: [PHOTO.width, PHOTO.height], align: "center", valign: "center" });
+  doc.image(path.join(PDF_DIR, "assets", PHOTO_FILE[data.memberId]), photoX, top, { cover: [PHOTO.width, PHOTO.height], align: "center", valign: "center" });
   doc.restore();
   doc.font(FONT.bold).fontSize(11).fillColor(COLOR.accent).text(clean(data.labels.docTitle), col.x, top + 2, { width: col.width, characterSpacing: 0.8 });
   const nameField = data.personal[0];
@@ -207,11 +209,15 @@ function renderCertificate(doc: Doc, item: ResumeCertificate, index: number, top
 /** Additions to the form: certificates with verification links, professional skills, legal note. */
 function renderAppendix(doc: Doc, data: ResumeData, top: number): void {
   // The additions always start on their own sheet so the certificate list is not split.
-  let y = sectionTitle(doc, data.labels.sectionCourses, ensureSpace(doc, top, PAGE.height));
-  data.certificates.forEach((item, index) => {
-    y = renderCertificate(doc, item, index, y);
-  });
-  y = sectionTitle(doc, data.labels.sectionSkills, ensureSpace(doc, y + 16, 110));
+  let y = ensureSpace(doc, top, PAGE.height);
+  if (data.certificates.length > 0) {
+    y = sectionTitle(doc, data.labels.sectionCourses, y);
+    data.certificates.forEach((item, index) => {
+      y = renderCertificate(doc, item, index, y);
+    });
+    y += 16;
+  }
+  y = sectionTitle(doc, data.labels.sectionSkills, ensureSpace(doc, y, 110));
   doc.font(FONT.regular).fontSize(8.8).fillColor(COLOR.text).text(clean(data.skills.join("  ·  ")), PAGE.margin, y + 7, { width: CONTENT_WIDTH, lineGap: 2 });
   label(doc, data.labels.note, FULL, doc.y + 14, 7.2);
   // The record is signed once, at the end of the last sheet.
@@ -229,7 +235,7 @@ function renderPageFooters(doc: Doc, data: ResumeData): void {
     doc.text(clean(data.labels.footer), PAGE.margin + 60, PAGE.height - 24, {
       width: CONTENT_WIDTH - 60,
       align: "right",
-      link: `https://nanosudo.com/${data.locale}/about`,
+      link: `https://nanosudo.com/${data.locale}/team#${data.memberId}`,
       lineBreak: false,
     });
   }
@@ -251,7 +257,7 @@ export async function generateResumePdf(data: ResumeData): Promise<Buffer> {
       size: "A4",
       margin: 0,
       bufferPages: true,
-      info: { Title: `${clean(data.labels.docTitle)} — ${clean(data.fullName)}`, Author: "Sayan Roor" },
+      info: { Title: `${clean(data.labels.docTitle)} — ${clean(data.fullName)}`, Author: "nanosudo.com" },
     });
     const chunks: Buffer[] = [];
     doc.on("data", (chunk) => chunks.push(chunk as Buffer));

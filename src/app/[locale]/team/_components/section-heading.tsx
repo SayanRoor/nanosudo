@@ -1,6 +1,6 @@
 "use client";
 
-// Shared heading block for About page sections: accent label, title, optional lead.
+// Shared heading block for the story sections of the Team page: accent label, title, optional lead.
 import type { ReactElement } from "react";
 import { motion } from "framer-motion";
 

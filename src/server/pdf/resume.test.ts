@@ -3,18 +3,26 @@ import { describe, expect, it } from "vitest";
 import { createTranslator } from "next-intl";
 
 import { CAREER, CERTIFICATES, RESUME_ORGS, TECH_SKILLS, buildResumeData, type ResumeData, type ResumeOrg } from "@/features/resume";
+import { TEAM_MEMBER_IDS, buildTeam, buildTeamMember, type TeamMemberId } from "@/features/team";
 import { locales, type Locale } from "@/i18n/config";
 import { generateResumePdf } from "./resume";
 
-async function loadResume(locale: Locale, org: ResumeOrg = "ip"): Promise<ResumeData> {
+async function loadTranslator(locale: Locale): Promise<(key: string) => string> {
   const messages = (await import(`../../../messages/${locale}.json`)).default as Record<string, unknown>;
   const t = createTranslator({ locale, messages });
-  return buildResumeData(locale, (key) => t(key as never), org);
+  return (key) => t(key as never);
+}
+
+async function loadResume(locale: Locale, org: ResumeOrg = "ip", memberId: TeamMemberId = "sayan"): Promise<ResumeData> {
+  const t = await loadTranslator(locale);
+  return buildResumeData(locale, t, org, buildTeamMember(locale, t, memberId));
 }
 
 function countPages(pdf: Buffer): number {
   return (pdf.toString("latin1").match(/\/Type \/Page\b/g) ?? []).length;
 }
+
+const PERSONAL_IDENTIFIERS = /ИИН|ЖСН|IIN|рождения|birth|\b\d{12}\b/i;
 
 describe.each(locales)("record of service (%s)", (locale) => {
   it("has every translated field filled in", async () => {
@@ -30,7 +38,7 @@ describe.each(locales)("record of service (%s)", (locale) => {
     ];
     texts.forEach((text) => {
       expect(text.trim()).not.toBe("");
-      expect(text).not.toMatch(/^(about|home|cases)\./);
+      expect(text).not.toMatch(/^(about|home|cases|team)\./);
     });
   });
 
@@ -47,7 +55,7 @@ describe.each(locales)("record of service (%s)", (locale) => {
     expect(data.personal).toHaveLength(6);
     data.personal.forEach((field) => {
       expect(field.value.trim()).not.toMatch(/^[-—]?$/);
-      expect(field.label).not.toMatch(/ИИН|IIN|рождения|birth/i);
+      expect(field.label).not.toMatch(PERSONAL_IDENTIFIERS);
     });
   });
 
@@ -85,10 +93,44 @@ describe.each(locales)("record of service (%s)", (locale) => {
     const data = await loadResume(locale);
     expect(data.skills).toEqual([...TECH_SKILLS]);
   });
+});
 
-  it.each(RESUME_ORGS)("renders a valid two-page PDF (%s)", async (org) => {
-    const pdf = await generateResumePdf(await loadResume(locale, org));
-    expect(pdf.subarray(0, 5).toString("latin1")).toBe("%PDF-");
-    expect(countPages(pdf)).toBe(2);
+describe.each(locales)("team (%s)", (locale) => {
+  it("lists Sayan first, then the specialists, with complete profiles", async () => {
+    const team = buildTeam(locale, await loadTranslator(locale));
+    expect(team.map((member) => member.id)).toEqual([...TEAM_MEMBER_IDS]);
+    team.forEach((member) => {
+      const texts = [member.name, member.role, member.city, member.lead, member.photoAlt, ...member.tags, ...member.focus, ...member.skills];
+      texts.forEach((text) => expect(text.trim()).not.toBe(""));
+      expect(member.jobs.length).toBeGreaterThan(0);
+      member.jobs.forEach((job) => expect([job.when, job.title, job.org].every((text) => text.trim() !== "")).toBe(true));
+      member.education.forEach((item) => expect([item.period, item.title, item.org].every((text) => text.trim() !== "")).toBe(true));
+    });
+  });
+
+  describe.each(TEAM_MEMBER_IDS)("record of service of %s", (memberId) => {
+    it("names the organization of each version and publishes no personal identifiers", async () => {
+      const [too, ip] = await Promise.all(RESUME_ORGS.map((org) => loadResume(locale, org, memberId)));
+      expect(too?.personal[1]?.value).toMatch(/Turismo/);
+      expect(ip?.personal[1]?.value).toMatch(/nanosudo\.com/);
+      const texts = [...(ip?.personal ?? []).flatMap((field) => [field.label, field.value]), ...(ip?.service ?? []).flatMap((item) => [item.title, item.organization])];
+      texts.forEach((text) => {
+        expect(text.trim()).not.toBe("");
+        expect(text).not.toMatch(PERSONAL_IDENTIFIERS);
+      });
+    });
+
+    it("lists the positions oldest first, the current one last", async () => {
+      const data = await loadResume(locale, "ip", memberId);
+      const years = data.service.map((item) => Number(item.from.split(".")[1] ?? Number.POSITIVE_INFINITY));
+      expect(years).toEqual([...years].sort((a, b) => a - b));
+      expect(data.service.at(-1)?.to.trim()).not.toBe("");
+    });
+
+    it.each(RESUME_ORGS)("renders a valid two-page PDF (%s)", async (org) => {
+      const pdf = await generateResumePdf(await loadResume(locale, org, memberId));
+      expect(pdf.subarray(0, 5).toString("latin1")).toBe("%PDF-");
+      expect(countPages(pdf)).toBe(2);
+    });
   });
 });

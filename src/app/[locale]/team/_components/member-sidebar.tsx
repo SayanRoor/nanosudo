@@ -1,21 +1,18 @@
 "use client";
 
-// Résumé sidebar: portrait, name, role, focus tags and the record-of-service download.
+// Résumé sidebar of a team member: portrait, name, role, focus tags and the record-of-service download.
 import { useState, type ReactElement } from "react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowDown, ArrowRight, Github, Linkedin, Send } from "lucide-react";
 
-import { DEFAULT_RESUME_ORG, PROFILE, RESUME_ORGS, TAG_KEYS, getResumeFileName, getResumeHref, type ResumeOrg } from "@/features/resume";
+import { DEFAULT_RESUME_ORG, RESUME_ORGS, getResumeFileName, getResumeHref, type ResumeOrg } from "@/features/resume";
+import type { TeamMember, TeamSocial } from "@/features/team";
 import { locales, type Locale } from "@/i18n/config";
 import { Link } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
 
-const SOCIALS = [
-  { label: "LinkedIn", href: PROFILE.linkedin, icon: Linkedin },
-  { label: "GitHub", href: PROFILE.github, icon: Github },
-  { label: "Telegram", href: PROFILE.telegram, icon: Send },
-] as const;
+const SOCIAL_ICON = { LinkedIn: Linkedin, GitHub: Github, Telegram: Send } as const;
 
 const PILL_CLASS =
   "inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-semibold transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.97]";
@@ -48,7 +45,7 @@ function OrgSwitch({ value, onChange }: OrgSwitchProps): ReactElement {
   );
 }
 
-function DownloadRow({ current, label }: { readonly current: Locale; readonly label: string }): ReactElement {
+function DownloadRow({ current, label, member }: { readonly current: Locale; readonly label: string; readonly member: TeamMember }): ReactElement {
   const t = useTranslations("about.hero");
   const [org, setOrg] = useState<ResumeOrg>(DEFAULT_RESUME_ORG);
   const ordered = [current, ...locales.filter((locale) => locale !== current)];
@@ -59,11 +56,11 @@ function DownloadRow({ current, label }: { readonly current: Locale; readonly la
         {ordered.map((locale) => (
           <a
             key={locale}
-            href={getResumeHref(locale, org)}
-            download={getResumeFileName(locale, org)}
+            href={getResumeHref(locale, org, member.id)}
+            download={getResumeFileName(locale, org, member.fileSlug)}
             hrefLang={locale}
             type="application/pdf"
-            aria-label={`${label} — ${t(`orgs.${org}`)}, ${locale.toUpperCase()}`}
+            aria-label={`${member.name}: ${label} — ${t(`orgs.${org}`)}, ${locale.toUpperCase()}`}
             className={cn(PILL_CLASS, locale === current ? PILL_ACTIVE : PILL_IDLE)}
           >
             <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
@@ -76,14 +73,16 @@ function DownloadRow({ current, label }: { readonly current: Locale; readonly la
   );
 }
 
-function SidebarLinks({ discuss }: { readonly discuss: string }): ReactElement {
+function SidebarLinks({ discuss, socials }: { readonly discuss: string; readonly socials: readonly TeamSocial[] }): ReactElement {
   return (
     <div className="flex flex-wrap items-center gap-2 border-t border-border/60 pt-6">
       <Link href="/brief" className={cn(PILL_CLASS, "border-border/70 text-foreground hover:border-accent hover:text-accent")}>
         {discuss}
         <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
       </Link>
-      {SOCIALS.map(({ label, href, icon: Icon }) => (
+      {socials.map(({ label, href }) => {
+        const Icon = SOCIAL_ICON[label];
+        return (
         <a
           key={label}
           href={href}
@@ -94,12 +93,15 @@ function SidebarLinks({ discuss }: { readonly discuss: string }): ReactElement {
         >
           <Icon className="h-4 w-4" aria-hidden="true" />
         </a>
-      ))}
+        );
+      })}
     </div>
   );
 }
 
-export function AboutSidebar(): ReactElement {
+type MemberSidebarProps = { readonly member: TeamMember; readonly priority: boolean };
+
+export function MemberSidebar({ member, priority }: MemberSidebarProps): ReactElement {
   const t = useTranslations("about.hero");
   const locale = useLocale() as Locale;
   return (
@@ -107,23 +109,23 @@ export function AboutSidebar(): ReactElement {
       <div className="relative max-w-[300px]">
         <div aria-hidden="true" className="absolute -inset-4 rounded-[2.5rem] bg-accent/15 blur-2xl" />
         <div className="relative aspect-[4/5] overflow-hidden rounded-3xl border border-border/60 bg-[#07080A] shadow-soft">
-          <Image src="/about/sayan-roor.webp" alt={t("photoAlt")} fill priority sizes="300px" className="object-cover" />
+          <Image src={member.photo} alt={member.photoAlt} fill priority={priority} sizes="300px" className="object-cover" />
         </div>
       </div>
       <div className="space-y-2">
-        <h1 className="font-heading text-3xl normal-case md:text-4xl">{t("name")}</h1>
-        <p className="text-lg font-semibold text-accent">{t("role")}</p>
-        <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">{t("location")}</p>
+        <h2 id={`${member.id}-name`} className="font-heading text-3xl normal-case md:text-4xl">{member.name}</h2>
+        <p className="text-lg font-semibold text-accent">{member.role}</p>
+        <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">{member.city}</p>
       </div>
       <ul className="flex flex-wrap gap-2">
-        {TAG_KEYS.map((key) => (
-          <li key={key} className="rounded-full border border-border/60 bg-surface/60 px-3 py-1.5 text-sm text-foreground">
-            {t(`tags.${key}`)}
+        {member.tags.map((tag) => (
+          <li key={tag} className="rounded-full border border-border/60 bg-surface/60 px-3 py-1.5 text-sm text-foreground">
+            {tag}
           </li>
         ))}
       </ul>
-      <DownloadRow current={locale} label={t("downloadLabel")} />
-      <SidebarLinks discuss={t("discuss")} />
+      <DownloadRow current={locale} label={t("downloadLabel")} member={member} />
+      <SidebarLinks discuss={t("discuss")} socials={member.socials} />
     </aside>
   );
 }
