@@ -54,7 +54,7 @@ function getLocaleUrl(locale: string, pathname: string): string {
 export function generateMetadata({
   title,
   description,
-  image = `${BASE_URL}/Sayan_Roor_Web_Dev.jpg`,
+  image = `${BASE_URL}/og-nanosudo.jpg`,
   url,
   locale = routing.defaultLocale,
   type = 'website',
