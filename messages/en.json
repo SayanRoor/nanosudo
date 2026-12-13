@@ -496,9 +496,10 @@
         "note": "A record of service (posluzhnoy spisok) within the meaning of Article 35 of the Labour Code of the Republic of Kazakhstan is a list of information on an employee's work and employment history. Self-compiled; as a document confirming employment it is valid when signed by the employer and stamped by the organization (if it has a seal).",
         "footer": "Latest version: nanosudo.com/en/about",
         "workplace": {
-          "ip": "Tengri Tech Dev sole proprietorship (NanoSudo), Almaty — Full-stack developer",
-          "too": "Turismo LLP, Almaty — Full-stack developer"
-        }
+          "ip": "nanosudo.com, Almaty — Software engineer (Full-stack developer)",
+          "too": "Turismo LLP, Almaty — Software engineer (Full-stack developer)"
+        },
+        "position": "Software engineer (Full-stack developer)"
       }
     },
     "lead": "An engineer by training, I went from engineering to maintenance and production planning in uranium and gold mining and the Samruk-Kazyna Corporate University \"Izbasar\" leadership programme, then moved into software. Since October 2024 I have been building web apps and AI automation for businesses as NanoSudo, and since October 2025 I have designed and built the Native Travel App (NTA) platform myself — web, mobile app, backend and AI layer.",
@@ -549,8 +550,8 @@
         "p3": "Performance optimization, CI/CD and deployment",
         "p4": "Stack: React, Next.js, TypeScript, Node.js, NestJS, Python, PostgreSQL, Redis, Docker",
         "sites": "Work and sites I maintain",
-        "orgIp": "NanoSudo, Almaty · since 12.2025 — Tengri Tech Dev (sole proprietorship)",
-        "orgToo": "NanoSudo, Almaty · Turismo LLP"
+        "orgIp": "Almaty",
+        "orgToo": "Almaty · Turismo LLP"
       },
       "altynalmas": {
         "title": "Planning and scheduling specialist",

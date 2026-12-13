@@ -134,10 +134,25 @@ function renderServiceHead(doc: Doc, data: ResumeData, top: number): number {
   return y + height;
 }
 
+function organizationText(entry: ResumeEntry): string {
+  return entry.site ? `${entry.site.label}, ${entry.organization}` : entry.organization;
+}
+
+/** Organization line; the employer's site, when given, is a link in front of it. */
+function renderOrganization(doc: Doc, entry: ResumeEntry, y: number, width: number): void {
+  doc.font(FONT.regular).fontSize(8.5);
+  if (entry.site) {
+    doc.fillColor(COLOR.accent).text(entry.site.label, POSITION_X, y, { width, link: entry.site.url, continued: true });
+    doc.fillColor(COLOR.muted).text(`, ${clean(entry.organization)}`, { link: null, continued: false });
+    return;
+  }
+  doc.fillColor(COLOR.muted).text(clean(entry.organization), POSITION_X, y, { width });
+}
+
 function serviceRowHeight(doc: Doc, entry: ResumeEntry): number {
   const width = RIGHT - POSITION_X - TABLE.pad;
   doc.font(FONT.regular).fontSize(8.5);
-  const lines = [entry.organization, ...entry.points].map((text) => doc.heightOfString(clean(text), { width: width - 9 }) + 2.5);
+  const lines = [organizationText(entry), ...entry.points].map((text) => doc.heightOfString(clean(text), { width: width - 9 }) + 2.5);
   const sites = entry.sites ? doc.heightOfString(`${entry.sites.label}: ${entry.sites.links.map((link) => link.label).join("  ·  ")}`, { width: width - 9 }) + 8 : 0;
   return 26 + lines.reduce((sum, value) => sum + value, 0) + sites;
 }
@@ -150,7 +165,7 @@ function renderServiceRow(doc: Doc, entry: ResumeEntry, top: number): number {
   doc.text(clean(entry.to), x + TABLE.date, y + 0.6, { width: TABLE.date - 8 });
   const datesBottom = doc.y;
   doc.font(FONT.semibold).fontSize(9.5).fillColor(COLOR.ink).text(clean(entry.title), POSITION_X, y, { width });
-  doc.font(FONT.regular).fontSize(8.5).fillColor(COLOR.muted).text(clean(entry.organization), POSITION_X, doc.y + 1.5, { width });
+  renderOrganization(doc, entry, doc.y + 1.5, width);
   entry.points.forEach((point) => {
     const pointY = doc.y + 2.5;
     doc.circle(POSITION_X + 2, pointY + 4.6, 1).fill(COLOR.accent);

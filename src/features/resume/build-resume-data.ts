@@ -5,7 +5,6 @@ import {
   CAREER,
   CERTIFICATES,
   EDUCATION,
-  EXTRA_SKILL_KEYS,
   LANGUAGE_KEYS,
   PROFILE,
   type ResumeOrg,
@@ -25,6 +24,8 @@ export type ResumeEntry = {
   readonly to: string;
   readonly title: string;
   readonly organization: string;
+  /** Site of the employer, printed as a link in front of the organization */
+  readonly site?: ResumeLink;
   readonly points: readonly string[];
   /** Labelled list of links shown under the entry (work and maintained sites) */
   readonly sites?: { readonly label: string; readonly links: readonly ResumeLink[] };
@@ -101,12 +102,15 @@ function buildPersonal(t: ResumeTranslator, org: ResumeOrg): readonly ResumeFiel
 function buildService(t: ResumeTranslator, org: ResumeOrg): readonly ResumeEntry[] {
   const orgKey = org === "too" ? "orgToo" : "orgIp";
   const present = t("about.resume.pdf.present");
+  const site: ResumeLink = { label: stripProtocol(PROFILE.website), url: PROFILE.website };
   return [...CAREER].reverse().map((item) => ({
     from: item.from,
     to: item.to ?? present,
-    title: t(`about.career.${item.id}.title`),
+    // The current position carries the official job title of the document.
+    title: item.to === null ? t("about.resume.pdf.position") : t(`about.career.${item.id}.title`),
     // The current position names the organization this version is issued for.
     organization: t(`about.career.${item.id}.${item.to === null ? orgKey : "org"}`),
+    site: item.to === null ? site : undefined,
     points: getCareerPointKeys(item).map((key) => t(`about.career.${item.id}.${key}`)),
     sites: item.showSites ? { label: t(`about.career.${item.id}.sites`), links: WORK_SITES } : undefined,
   }));
@@ -132,7 +136,7 @@ export function buildResumeData(locale: Locale, t: ResumeTranslator, org: Resume
     links: buildLinks(),
     personal: buildPersonal(t, org),
     service: buildService(t, org),
-    skills: [...TECH_SKILLS, ...EXTRA_SKILL_KEYS.map((key) => t(`about.skills.${key}`))],
+    skills: [...TECH_SKILLS],
     certificates: buildCertificates(t),
     labels,
   };

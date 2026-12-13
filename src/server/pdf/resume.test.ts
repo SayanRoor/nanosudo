@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { createTranslator } from "next-intl";
 
-import { CAREER, CERTIFICATES, RESUME_ORGS, buildResumeData, type ResumeData, type ResumeOrg } from "@/features/resume";
+import { CAREER, CERTIFICATES, RESUME_ORGS, TECH_SKILLS, buildResumeData, type ResumeData, type ResumeOrg } from "@/features/resume";
 import { locales, type Locale } from "@/i18n/config";
 import { generateResumePdf } from "./resume";
 
@@ -64,11 +64,26 @@ describe.each(locales)("record of service (%s)", (locale) => {
     const [too, ip] = await Promise.all(RESUME_ORGS.map((org) => loadResume(locale, org)));
     expect(too?.personal[1]?.value).toMatch(/Turismo/);
     expect(too?.personal[1]?.value).not.toMatch(/Tengri/);
-    expect(ip?.personal[1]?.value).toMatch(/Tengri Tech Dev/);
+    expect(ip?.personal[1]?.value).toMatch(/nanosudo\.com/);
+    expect(ip?.personal[1]?.value).not.toMatch(/Tengri/);
     expect(ip?.personal[1]?.value).not.toMatch(/Turismo/);
     expect(too?.service.at(-1)?.organization).not.toBe(ip?.service.at(-1)?.organization);
     // Earlier positions are identical in both versions.
     expect(too?.service.slice(0, -1)).toEqual(ip?.service.slice(0, -1));
+  });
+
+  it("gives the current position the document job title and a link to the site", async () => {
+    const data = await loadResume(locale);
+    const current = data.service.at(-1);
+    expect(current?.title).toMatch(/\(Full-stack .+\)$/);
+    expect(current?.site?.url).toBe("https://nanosudo.com");
+    expect(current?.organization).not.toMatch(/Tengri|NanoSudo/);
+    expect(data.personal[1]?.value).toContain(current?.title);
+  });
+
+  it("lists only technical skills", async () => {
+    const data = await loadResume(locale);
+    expect(data.skills).toEqual([...TECH_SKILLS]);
   });
 
   it.each(RESUME_ORGS)("renders a valid two-page PDF (%s)", async (org) => {
