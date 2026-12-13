@@ -1,7 +1,7 @@
 // Renders the record of service ("послужной список", Art. 35 of the Labour Code of Kazakhstan)
 // as an A4 PDF that follows the current official form (Annex 2 to Order No. 158 of 10.09.2021):
-// sheet 1 — full name and 30x40 mm photo, the fields that apply, the employment table and the
-// HR signature block; sheet 2 — certificates with verification links and skills.
+// sheet 1 — full name and 30x40 mm photo, the fields that apply and the employment table;
+// sheet 2 — certificates with verification links, skills and the HR signature block.
 // Inter is embedded from ./fonts because the built-in PDF fonts have no Cyrillic.
 import path from "node:path";
 import PDFDocument from "pdfkit";
@@ -166,14 +166,13 @@ function renderServiceRow(doc: Doc, entry: ResumeEntry, top: number): number {
 }
 
 /** HR head block of the form: name line, then signature and date. */
-function renderHrBlock(doc: Doc, data: ResumeData, top: number): number {
+function renderHrBlock(doc: Doc, data: ResumeData, top: number): void {
   const nameCol: Column = { x: PAGE.margin, width: 330 };
   let y = label(doc, data.labels.hrHead, FULL, ensureSpace(doc, top, 80), 7.5) + 16;
   hairline(doc, y, nameCol, COLOR.muted);
   y = label(doc, data.labels.hrName, nameCol, y + 3, 6.5) + 16;
   doc.font(FONT.regular).fontSize(8.5).fillColor(COLOR.text);
   doc.text(`${clean(data.labels.signature)} __________________   ${clean(data.labels.date)}`, PAGE.margin, y, { width: CONTENT_WIDTH });
-  return doc.y;
 }
 
 function renderCertificate(doc: Doc, item: ResumeCertificate, index: number, top: number): number {
@@ -200,6 +199,8 @@ function renderAppendix(doc: Doc, data: ResumeData, top: number): void {
   y = sectionTitle(doc, data.labels.sectionSkills, ensureSpace(doc, y + 16, 110));
   doc.font(FONT.regular).fontSize(8.8).fillColor(COLOR.text).text(clean(data.skills.join("  ·  ")), PAGE.margin, y + 7, { width: CONTENT_WIDTH, lineGap: 2 });
   label(doc, data.labels.note, FULL, doc.y + 14, 7.2);
+  // The record is signed once, at the end of the last sheet.
+  renderHrBlock(doc, data, doc.y + 24);
 }
 
 /** Every sheet carries the page number and the place for the HR seal (note 2 of the form). */
@@ -225,7 +226,6 @@ function renderBody(doc: Doc, data: ResumeData): void {
   data.service.forEach((entry) => {
     y = renderServiceRow(doc, entry, y);
   });
-  y = renderHrBlock(doc, data, y + 14);
   renderAppendix(doc, data, y + 26);
   renderPageFooters(doc, data);
 }
