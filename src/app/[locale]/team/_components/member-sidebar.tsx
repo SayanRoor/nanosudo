@@ -113,7 +113,14 @@ export function MemberSidebar({ member, priority }: MemberSidebarProps): ReactEl
         </div>
       </div>
       <div className="space-y-2">
-        <h2 id={`${member.id}-name`} className="font-heading text-3xl normal-case md:text-4xl">{member.name}</h2>
+        <h2 id={`${member.id}-name`} className="font-heading text-3xl normal-case md:text-4xl">
+          {member.name.split(" ").map((part, index) => (
+            <span key={part} className="block">
+              {index > 0 ? " " : ""}
+              {part}
+            </span>
+          ))}
+        </h2>
         <p className="text-lg font-semibold text-accent">{member.role}</p>
         <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">{member.city}</p>
       </div>
