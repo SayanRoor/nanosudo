@@ -20,6 +20,19 @@ import { Container } from "./container";
 import { NewsletterForm } from "@/components/newsletter/newsletter-form";
 
 // Mapbox-gl (~280KB) — only load when map container scrolls into view
+const LEGAL_ENTITIES = [
+  {
+    name: "ИП Tengri Tech Dev",
+    reg: "ИИН/БИН: 960808350018",
+    address: "Республика Казахстан, город Астана, район Нұра, улица Санжар Асфендияров дом №3",
+  },
+  {
+    name: "ТОО «Turismo»",
+    reg: "БИН: 200140007319",
+    address: "050000, Республика Казахстан, г. Алматы, Ауэзовский район, мкр. Сайран, д. 10, кв. 17",
+  },
+] as const;
+
 const MapWidget = dynamic(
   () => import("@/components/map-widget").then((m) => ({ default: m.MapWidget })),
   {
@@ -229,16 +242,14 @@ export function SiteFooter(): ReactElement {
             </div>
 
             {/* Legal Entity Information */}
-            <div className="flex flex-col items-center text-center space-y-1 pt-6 border-t border-border/5">
-              <p className="text-[9px] font-bold tracking-[0.15em] text-muted-foreground/50">
-                ИП Tengri Tech Dev · ТОО «Turismo»
-              </p>
-              <p className="text-[8px] tracking-widest text-muted-foreground/40">
-                ИИН/БИН: 960808350018
-              </p>
-              <p className="text-[8px] tracking-widest text-muted-foreground/35 max-w-2xl">
-                Республика Казахстан, город Астана, район Нұра, улица Санжар Асфендияров дом №3
-              </p>
+            <div className="grid gap-6 pt-6 border-t border-border/5 sm:grid-cols-2">
+              {LEGAL_ENTITIES.map((entity) => (
+                <div key={entity.name} className="flex flex-col items-center text-center space-y-1">
+                  <p className="text-[9px] font-bold tracking-[0.15em] text-muted-foreground/50">{entity.name}</p>
+                  <p className="text-[8px] tracking-widest text-muted-foreground/40">{entity.reg}</p>
+                  <p className="text-[8px] tracking-widest text-muted-foreground/35 max-w-md">{entity.address}</p>
+                </div>
+              ))}
             </div>
           </div>
         </Container>
