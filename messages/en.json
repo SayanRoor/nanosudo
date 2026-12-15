@@ -33,17 +33,17 @@
       "submitRequest": "Request",
       "getFreeConsultation": "Get Free Consultation",
       "cost": "Cost",
-      "howIWork": "How I Work",
+      "howIWork": "How We Work",
       "viewAllCases": "View All Cases"
     }
   },
   "footer": {
     "pitch": {
-      "title": "I build websites & web apps that grow revenue.",
+      "title": "We build websites & web apps that grow revenue.",
       "description": "One‑month delivery: strategy, development, integrations, launch & analytics. Focus on speed, conversion and ROI."
     },
     "branding": {
-      "description": "From ideation to deployment, I build high-performance applications that scale businesses."
+      "description": "From ideation to deployment, we build high-performance applications that scale businesses."
     },
     "widgets": {
       "location": {
@@ -641,11 +641,11 @@
   },
   "home": {
     "hero": {
-      "subtitle": "Full-stack developer · AI Expert · Almaty",
-      "title": "I build <highlight>digital products</highlight>",
-      "description": "I build web apps and implement AI automation for businesses in Kazakhstan and worldwide.",
+      "subtitle": "Engineering team · AI & web development · Almaty",
+      "title": "We build <highlight>digital products</highlight>",
+      "description": "We build web apps and implement AI automation for businesses in Kazakhstan and worldwide.",
       "photoPlaceholder": "Photo — Sayan Roor",
-      "mainTitle": "Hi, I'm Sayan",
+      "mainTitle": "Hi, we're NanoSudo",
       "imageAlt": "Sayan Roor - Full-stack developer",
       "rotatingPhrases": {
         "0": "N8N + MAKE.COM",
@@ -679,15 +679,15 @@
     "expertise": {
       "label": "expertise",
       "title": "AI Automation & Web Development",
-      "description": "One contractor: AI agents, process automation, web development and integrations. No intermediaries, no unnecessary overhead.",
+      "description": "One team: AI agents, process automation, web development and integrations. No intermediaries, no unnecessary overhead.",
       "items": {
         "ai": {
           "title": "AI Automation",
-          "description": "Make.com, n8n, Claude API, ChatGPT — I automate routine processes and deploy AI agents into your business."
+          "description": "Make.com, n8n, Claude API, ChatGPT — we automate routine processes and deploy AI agents into your business."
         },
         "dev": {
           "title": "Full-cycle development",
-          "description": "Frontend, Backend, Database, API — the whole stack in one pair of hands. From architecture to deploy."
+          "description": "Frontend, Backend, Database, API — the whole stack in one team. From architecture to deploy."
         },
         "integrations": {
           "title": "Integrations & systems",
@@ -700,12 +700,12 @@
       }
     },
     "whyMe": {
-      "label": "why me",
-      "title": "Economics: why an AI expert + developer beats an agency",
+      "label": "why us",
+      "title": "Economics: why a small engineering team beats an agency",
       "items": {
         "direct": {
           "title": "Direct communication",
-          "description": "You talk directly to the developer. No managers or delays — decisions are made fast.",
+          "description": "You talk directly to the engineers. No managers or delays — decisions are made fast.",
           "benefit": "Tasks get done 2–3x faster"
         },
         "savings": {
@@ -715,7 +715,7 @@
         },
         "responsibility": {
           "title": "Personal responsibility",
-          "description": "I write the code — I own the result. Know every line, fix quickly.",
+          "description": "We write the code — we own the result. We know every line and fix things quickly.",
           "benefit": "Fewer bugs, faster support"
         },
         "speed": {
@@ -725,7 +725,7 @@
         },
         "partnership": {
           "title": "Long-term partnership",
-          "description": "I know your business, proactively propose improvements. Always in touch.",
+          "description": "We know your business and proactively propose improvements. Always in touch.",
           "benefit": "Help after launch as well"
         },
         "transparency": {
@@ -744,7 +744,7 @@
         "consult": {
           "title": "Consultation",
           "duration": "30–60 minutes",
-          "description": "Understand your case, analyze competitors. Give rough estimate and timing.",
+          "description": "We study your case and analyze competitors, then give a rough estimate and timing.",
           "output": "Clarity on next steps. Free."
         },
         "scope": {
@@ -769,7 +769,7 @@
     },
     "guarantees": {
       "label": "guarantees",
-      "title": "Your protection and my responsibility",
+      "title": "Your protection and our responsibility",
       "items": {
         "warranty": {
           "title": "Warranty",
@@ -777,7 +777,7 @@
         },
         "contract": {
           "title": "Contract",
-          "description": "Work with legal entities, all terms in contract"
+          "description": "We work with legal entities, all terms in the contract"
         },
         "payment": {
           "title": "Payment",
@@ -801,7 +801,7 @@
       "subtitle": "Even if we don't start working together — you'll get an action plan.",
       "benefits": {
         "item1": "We'll review your case",
-        "item2": "I'll show where AI delivers fast results",
+        "item2": "We'll show where AI delivers fast results",
         "item3": "Get specific recommendations",
         "item4": "Estimate cost and timeline"
       }

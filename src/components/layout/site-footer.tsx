@@ -231,7 +231,7 @@ export function SiteFooter(): ReactElement {
             {/* Legal Entity Information */}
             <div className="flex flex-col items-center text-center space-y-1 pt-6 border-t border-border/5">
               <p className="text-[9px] font-bold tracking-[0.15em] text-muted-foreground/50">
-                ИП Tengri Tech Dev
+                ИП Tengri Tech Dev · ТОО «Turismo»
               </p>
               <p className="text-[8px] tracking-widest text-muted-foreground/40">
                 ИИН/БИН: 960808350018
