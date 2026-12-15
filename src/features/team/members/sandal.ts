@@ -12,7 +12,9 @@ export const sandal: MemberSource = {
     { from: "09.2015", to: "12.2015" },
   ],
   education: [{ period: "2010 — 2015", graduated: "2015" }],
-  certificates: [],
+  certificates: [
+    { id: "kubernetes", title: "Kubernetes для пользователей", issuer: "Stepik", date: "2025-10-27", url: "https://stepik.org/cert/3004208" },
+  ],
   text: {
     ru: {
       name: "Сандал Назаров",
