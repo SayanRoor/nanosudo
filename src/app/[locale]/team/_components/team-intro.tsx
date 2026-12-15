@@ -30,7 +30,14 @@ export function TeamIntro({ team }: { readonly team: readonly TeamMember[] }): R
                     <Image src={member.photo} alt="" fill sizes="64px" className="object-cover" />
                   </span>
                   <span className="min-w-0 space-y-1">
-                    <span className="block font-heading text-base normal-case leading-snug transition-colors group-hover:text-accent">{member.name}</span>
+                    <span className="block font-heading text-base normal-case leading-snug transition-colors group-hover:text-accent">
+                      {member.name.split(" ").map((part, index) => (
+                        <span key={part} className="block">
+                          {index > 0 ? " " : ""}
+                          {part}
+                        </span>
+                      ))}
+                    </span>
                     <span className="block text-sm leading-snug text-muted-foreground">{member.role}</span>
                   </span>
                 </a>
