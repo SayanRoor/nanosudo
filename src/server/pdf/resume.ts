@@ -89,6 +89,7 @@ function renderHeader(doc: Doc, data: ResumeData): number {
   const nameY = label(doc, nameField?.label ?? "", col, doc.y + 12) + 2;
   doc.font(FONT.bold).fontSize(20).fillColor(COLOR.ink).text(clean(data.fullName), col.x, nameY, { width: col.width });
   doc.font(FONT.semibold).fontSize(10).fillColor(COLOR.text).text(clean(data.role), col.x, doc.y + 2, { width: col.width });
+  renderSkillLine(doc, data.roleSkills, col.x, col.width);
   doc.font(FONT.regular).fontSize(8.2);
   linkLine(doc, data.links, col, doc.y + 6, COLOR.text);
   return Math.max(doc.y, top + PHOTO.height) + 10;
@@ -140,6 +141,12 @@ function organizationText(entry: ResumeEntry): string {
   return entry.site ? `${entry.site.label}, ${entry.organization}` : entry.organization;
 }
 
+/** Skills on one line right under a job title; nothing when the list is empty. */
+function renderSkillLine(doc: Doc, skills: readonly string[], x: number, width: number): void {
+  if (skills.length === 0) return;
+  doc.font(FONT.semibold).fontSize(8.5).fillColor(COLOR.accent).text(skills.join("  ·  "), x, doc.y + 2, { width });
+}
+
 /** Organization line; the employer's site, when given, is a link in front of it. */
 function renderOrganization(doc: Doc, entry: ResumeEntry, y: number, width: number): void {
   doc.font(FONT.regular).fontSize(8.5);
@@ -156,7 +163,8 @@ function serviceRowHeight(doc: Doc, entry: ResumeEntry): number {
   doc.font(FONT.regular).fontSize(8.5);
   const lines = [organizationText(entry), ...entry.points].map((text) => doc.heightOfString(clean(text), { width: width - 9 }) + 2.5);
   const sites = entry.sites ? doc.heightOfString(`${entry.sites.label}: ${entry.sites.links.map((link) => link.label).join("  ·  ")}`, { width: width - 9 }) + 8 : 0;
-  return 26 + lines.reduce((sum, value) => sum + value, 0) + sites;
+  const skills = entry.skills?.length ? 13 : 0;
+  return 26 + skills + lines.reduce((sum, value) => sum + value, 0) + sites;
 }
 
 function renderServiceRow(doc: Doc, entry: ResumeEntry, top: number): number {
@@ -167,6 +175,7 @@ function renderServiceRow(doc: Doc, entry: ResumeEntry, top: number): number {
   doc.text(clean(entry.to), x + TABLE.date, y + 0.6, { width: TABLE.date - 8 });
   const datesBottom = doc.y;
   doc.font(FONT.semibold).fontSize(9.5).fillColor(COLOR.ink).text(clean(entry.title), POSITION_X, y, { width });
+  renderSkillLine(doc, entry.skills ?? [], POSITION_X, width);
   renderOrganization(doc, entry, doc.y + 1.5, width);
   entry.points.forEach((point) => {
     const pointY = doc.y + 2.5;

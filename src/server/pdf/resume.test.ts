@@ -64,7 +64,7 @@ describe.each(locales)("record of service (%s)", (locale) => {
     expect(data.certificates).toHaveLength(CERTIFICATES.length);
     data.certificates.forEach((certificate) => {
       expect(certificate.url ?? certificate.proof).toMatch(/\S/);
-      if (certificate.url) expect(certificate.url).toMatch(/^https:\/\/(ude\.my|stepik\.org|coursera\.org)\//);
+      if (certificate.url) expect(certificate.url).toMatch(/^https:\/\/(ude\.my|stepik\.org|alison\.com|coursera\.org)\//);
     });
   });
 
@@ -87,6 +87,15 @@ describe.each(locales)("record of service (%s)", (locale) => {
     expect(current?.site?.url).toBe("https://nanosudo.com");
     expect(current?.organization).not.toMatch(/Tengri|NanoSudo/);
     expect(data.personal[1]?.value).toContain(current?.title);
+  });
+
+  it("shows the key skills under the role of Sayan and Tore, and under Sayan's current position", async () => {
+    const [sayan, tore] = await Promise.all([loadResume(locale), loadResume(locale, "ip", "tore")]);
+    [sayan, tore].forEach((data) => {
+      expect(data.roleSkills).toEqual(["PHP", "JavaScript", "Python", "HTML", "CSS", "WordPress"]);
+      data.roleSkills.forEach((skill) => expect(data.skills).toContain(skill));
+    });
+    expect(sayan.service.at(-1)?.skills).toEqual(sayan.roleSkills);
   });
 
   it("lists only technical skills", async () => {

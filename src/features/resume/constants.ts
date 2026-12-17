@@ -41,7 +41,9 @@ export const EDUCATION: readonly { readonly id: EducationId; readonly from: stri
   { id: "bachelor", from: "2013", to: "2017" },
 ];
 
-export const TECH_SKILLS = ["TypeScript", "Next.js", "React Native / Expo", "Node.js", "Fastify + tRPC", "Python", "PHP", "PostgreSQL", "Docker", "DevOps"] as const;
+export const TECH_SKILLS = ["TypeScript", "Next.js", "React Native / Expo", "Node.js", "Fastify + tRPC", "Python", "PHP", "JavaScript", "HTML", "CSS", "WordPress", "PostgreSQL", "Docker", "DevOps"] as const;
+/** Languages and platforms printed right under the job title. */
+export const ROLE_SKILLS = ["PHP", "JavaScript", "Python", "HTML", "CSS", "WordPress"] as const;
 /** Keys of `about.skills.*` for skills that need translation. */
 export const EXTRA_SKILL_KEYS = ["e1", "e2", "e3", "e4"] as const;
 export const LANGUAGE_KEYS = ["ru", "kk", "en"] as const;
@@ -75,10 +77,11 @@ export type Certificate = {
   readonly number?: string;
 };
 
-/** Newest first. Source: the issued certificates (Udemy, Stepik, Coursera). */
+/** Newest first. Source: the issued certificates (Udemy, Stepik, Alison, Coursera). */
 export const CERTIFICATES: readonly Certificate[] = [
   { id: "photoshop", title: "Essential Photoshop Course: Beginner to Intermediate", issuer: "Udemy", date: "2026-12-12", url: "https://ude.my/UC-5ae4b445-41d3-4de6-a753-ea4fb623d25b" },
   { id: "html-css-js", title: "HTML CSS JS (lite)", issuer: "Stepik", date: "2026-12-11", url: "https://stepik.org/cert/3424330" },
+  { id: "itil", title: "Foundations of ITIL 4 for Service Management", issuer: "Alison", date: "2026-12-10", url: "https://alison.com/verify/3a070d1e1c" },
   { id: "python", title: "Программирование на Python", issuer: "Stepik", date: "2026-12-09", url: "https://stepik.org/cert/3420962" },
   { id: "full-stack", title: "The Complete Full-Stack Web Development Bootcamp", issuer: "Udemy", date: "2025-12-04", url: "https://ude.my/UC-e4e8a045-b514-4f4c-9a5c-a4e3822c753f" },
   { id: "wordpress", title: "WordPress: Backup and Restore", issuer: "Udemy", date: "2024-10-31", url: "https://ude.my/UC-38148942-cb1d-4093-9791-72b609b3661d" },

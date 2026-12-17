@@ -1,11 +1,12 @@
 // Tore Ziken — data engineer. Career facts follow the public team page of nativetravel.app.
 import type { MemberSource } from "../types";
 
-const SKILLS = ["Python", "SQL", "Airflow", "Airbyte", "dbt", "Spark", "Databricks", "Kafka", "Debezium", "PostgreSQL", "BigQuery", "AWS", "Azure", "GCP", "Superset", "Power BI"] as const;
+const SKILLS = ["Python", "SQL", "Airflow", "Airbyte", "dbt", "Spark", "Databricks", "Kafka", "Debezium", "PostgreSQL", "BigQuery", "AWS", "Azure", "GCP", "Superset", "Power BI", "PHP", "JavaScript", "HTML", "CSS", "WordPress"] as const;
 
 export const tore: MemberSource = {
   id: "tore",
   fileSlug: "Tore-Ziken",
+  roleSkills: ["PHP", "JavaScript", "Python", "HTML", "CSS", "WordPress"],
   jobs: [
     { from: "05.2026", current: true },
     { from: "04.2025", to: "05.2026" },
@@ -19,6 +20,9 @@ export const tore: MemberSource = {
     { period: "2014 — 2018", graduated: "2018" },
   ],
   certificates: [
+    { id: "php", title: "PHP - первое знакомство", issuer: "Stepik", date: "2026-12-17", url: "https://stepik.org/cert/3432197" },
+    { id: "wordpress", title: "Сайт на Wordpress, Верстка сайта и перенос на CMS", issuer: "Stepik", date: "2026-12-15", url: "https://stepik.org/cert/3429251" },
+    { id: "itil", title: "Foundations of ITIL 4 for Service Management", issuer: "Alison", date: "2026-12-12", url: "https://alison.com/verify/1ee107cc64" },
     { id: "photoshop", title: "Essential Photoshop Course: Beginner to Intermediate", issuer: "Udemy", date: "2026-12-12", url: "https://ude.my/UC-1b68312d-d8b5-4c98-8307-b18d335f9838" },
     { id: "html-css-js", title: "HTML CSS JS (lite)", issuer: "Stepik", date: "2026-12-12", url: "https://stepik.org/cert/3425383" },
     { id: "python", title: "Программирование на Python", issuer: "Stepik", date: "2026-12-10", url: "https://stepik.org/cert/3422796" },
