@@ -122,9 +122,17 @@ function renderPersonal(doc: Doc, data: ResumeData, top: number): number {
   return y;
 }
 
+/** Skills of the whole career above the table; returns the y below them. */
+function renderCareerSkills(doc: Doc, data: ResumeData, top: number): number {
+  if (data.careerSkills.length === 0) return top;
+  label(doc, data.labels.careerSkills, FULL, top + 6);
+  renderSkillLine(doc, data.careerSkills, PAGE.margin, CONTENT_WIDTH);
+  return doc.y + 6;
+}
+
 /** Two-level table head: "Date" over "hired / left", then the position column. */
 function renderServiceHead(doc: Doc, data: ResumeData, top: number): number {
-  const y = sectionTitle(doc, data.labels.sectionService, ensureSpace(doc, top, 130)) + 2;
+  const y = renderCareerSkills(doc, data, sectionTitle(doc, data.labels.sectionService, ensureSpace(doc, top, 150))) + 2;
   const x = PAGE.margin + TABLE.pad;
   const positionCol: Column = { x: POSITION_X, width: RIGHT - POSITION_X - TABLE.pad };
   doc.font(FONT.regular).fontSize(7);

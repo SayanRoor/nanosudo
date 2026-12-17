@@ -22,6 +22,7 @@ function CareerRow({ job }: { readonly job: TeamJob }): ReactElement {
       <p className={`${PERIOD_CLASS} sm:pt-1`}>{job.when}</p>
       <div className="space-y-1.5">
         <h4 className={ITEM_TITLE_CLASS}>{job.title}</h4>
+        {job.skills?.length ? <p className="text-sm font-medium text-accent">{job.skills.join(" · ")}</p> : null}
         <p className="text-muted-foreground">{job.org}</p>
         {job.points.length > 0 ? (
           <ul className="space-y-1 pt-1.5">
@@ -122,10 +123,17 @@ function ChipSection({ label, items }: { readonly label: string; readonly items:
 
 export function MemberRecord({ member }: { readonly member: TeamMember }): ReactElement {
   const t = useTranslations("about");
+  const tTeam = useTranslations("team");
   return (
     <>
       <section className="space-y-6">
         <ResumeLabel>{t("career.label")}</ResumeLabel>
+        {member.careerSkills.length > 0 ? (
+          <div className="space-y-1">
+            <p className="text-sm text-muted-foreground">{tTeam("careerSkills")}</p>
+            <p className="font-medium text-accent">{member.careerSkills.join(" · ")}</p>
+          </div>
+        ) : null}
         <ol>
           {member.jobs.map((job) => (
             <CareerRow key={`${job.when}-${job.org}`} job={job} />
