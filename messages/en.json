@@ -478,6 +478,7 @@
         "fieldSpecialty": "Specialty",
         "fieldLanguages": "Foreign languages",
         "sectionService": "EMPLOYMENT HISTORY",
+        "careerSkills": "Skills across work experience",
         "colDate": "Date",
         "colHired": "hired",
         "colLeft": "left",
@@ -1692,6 +1693,7 @@
       "title": "The NanoSudo team: development, data, security, infrastructure",
       "description": "The NanoSudo team: a full-stack developer, a data engineer, a security engineer and an infrastructure engineer. Experience, skills, certificates and records of service as PDFs."
     },
+    "careerSkills": "Skills across work experience",
     "record": {
       "workplaceIp": "nanosudo.com, Almaty",
       "workplaceToo": "Turismo LLP, Almaty"

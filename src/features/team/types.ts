@@ -14,6 +14,8 @@ export type TeamJob = {
   readonly current?: boolean;
   readonly title: string;
   readonly org: string;
+  /** Skills shown under the job title; only those used in this very position */
+  readonly skills?: readonly string[];
   readonly points: readonly string[];
   /** Work and maintained sites listed under the position */
   readonly sites?: { readonly label: string; readonly links: readonly SiteLink[] };
@@ -22,8 +24,6 @@ export type TeamJob = {
     readonly title: string;
     readonly org: Readonly<Record<ResumeOrg, string>>;
     readonly site?: SiteLink;
-    /** Skills printed under the job title */
-    readonly skills?: readonly string[];
     readonly points: readonly string[];
   };
 };
@@ -50,6 +50,8 @@ export type TeamMember = {
   readonly role: string;
   /** Key languages and platforms shown right under the role; may be empty */
   readonly roleSkills: readonly string[];
+  /** Skills of the whole career, shown above the positions and not tied to one employer */
+  readonly careerSkills: readonly string[];
   readonly city: string;
   readonly photo: string;
   readonly photoAlt: string;
@@ -100,8 +102,9 @@ export type MemberSource = {
   readonly id: Exclude<TeamMemberId, "sayan">;
   readonly fileSlug: string;
   readonly roleSkills?: readonly string[];
+  readonly careerSkills?: readonly string[];
   /** Newest first */
-  readonly jobs: readonly { readonly from?: string; readonly to?: string; readonly current?: boolean }[];
+  readonly jobs: readonly { readonly from?: string; readonly to?: string; readonly current?: boolean; readonly skills?: readonly string[] }[];
   /** `graduated` lists the entry in the record of service under that year */
   readonly education: readonly { readonly period: string; readonly graduated?: string }[];
   /** Newest first. Source: the issued certificates. */

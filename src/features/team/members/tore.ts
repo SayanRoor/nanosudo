@@ -3,17 +3,20 @@ import type { MemberSource } from "../types";
 
 const SKILLS = ["Python", "SQL", "Airflow", "Airbyte", "dbt", "Spark", "Databricks", "Kafka", "Debezium", "PostgreSQL", "BigQuery", "AWS", "Azure", "GCP", "Superset", "Power BI", "PHP", "JavaScript", "HTML", "CSS", "WordPress"] as const;
 
+const KEY_SKILLS = ["PHP", "JavaScript", "Python", "HTML", "CSS", "WordPress"] as const;
+
 export const tore: MemberSource = {
   id: "tore",
   fileSlug: "Tore-Ziken",
-  roleSkills: ["PHP", "JavaScript", "Python", "HTML", "CSS", "WordPress"],
+  roleSkills: KEY_SKILLS,
+  careerSkills: KEY_SKILLS,
   jobs: [
-    { from: "05.2026", current: true },
-    { from: "04.2025", to: "05.2026" },
-    { from: "07.2023", to: "04.2025" },
-    { from: "09.2021", to: "07.2023" },
-    { from: "11.2019", to: "08.2021" },
-    { from: "08.2018", to: "08.2019" },
+    { from: "05.2026", current: true, skills: ["Amazon Neptune", "Azure Data Lake", "QuickSight"] },
+    { from: "04.2025", to: "05.2026", skills: ["Data Vault 2.0", "Airflow", "Airbyte", "Debezium", "Kafka"] },
+    { from: "07.2023", to: "04.2025", skills: ["PostgreSQL", "Airflow"] },
+    { from: "09.2021", to: "07.2023", skills: ["Python", "SQL", "Superset"] },
+    { from: "11.2019", to: "08.2021", skills: ["GCP", "BigQuery", "Spark"] },
+    { from: "08.2018", to: "08.2019", skills: ["Power BI", "Superset"] },
   ],
   education: [
     { period: "2019 — 2022", graduated: "2022" },

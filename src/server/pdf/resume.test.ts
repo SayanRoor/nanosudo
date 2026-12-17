@@ -96,6 +96,8 @@ describe.each(locales)("record of service (%s)", (locale) => {
       data.roleSkills.forEach((skill) => expect(data.skills).toContain(skill));
     });
     expect(sayan.service.at(-1)?.skills).toEqual(sayan.roleSkills);
+    expect(tore.careerSkills).toEqual(tore.roleSkills);
+    tore.service.forEach((entry) => expect(entry.skills?.length).toBeGreaterThan(0));
   });
 
   it("lists only technical skills", async () => {
