@@ -50,8 +50,6 @@ export type TeamMember = {
   readonly role: string;
   /** Key languages and platforms shown right under the role; may be empty */
   readonly roleSkills: readonly string[];
-  /** Skills of the whole career, shown above the positions and not tied to one employer */
-  readonly careerSkills: readonly string[];
   readonly city: string;
   readonly photo: string;
   readonly photoAlt: string;
@@ -90,21 +88,22 @@ export type MemberText = {
   readonly focus: readonly string[];
   readonly match: readonly (readonly [skill: string, need: string])[];
   /** Same order as `MemberSource.jobs`; `when` overrides the computed period */
-  readonly jobs: readonly { readonly title: string; readonly org: string; readonly when?: string; readonly points?: readonly string[] }[];
+  readonly jobs: readonly { readonly title: string; readonly org: string; readonly when?: string; readonly points?: readonly string[]; readonly sitesLabel?: string }[];
   /** Same order as `MemberSource.education` */
   readonly education: readonly { readonly title: string; readonly org: string }[];
   readonly skills: readonly string[];
   readonly languages: readonly string[];
   readonly educationLevel: string;
+  /** Job title in our team for the record of service, when it differs from `role` */
+  readonly workplaceTitle?: string;
 };
 
 export type MemberSource = {
   readonly id: Exclude<TeamMemberId, "sayan">;
   readonly fileSlug: string;
   readonly roleSkills?: readonly string[];
-  readonly careerSkills?: readonly string[];
   /** Newest first */
-  readonly jobs: readonly { readonly from?: string; readonly to?: string; readonly current?: boolean; readonly skills?: readonly string[] }[];
+  readonly jobs: readonly { readonly from?: string; readonly to?: string; readonly current?: boolean; readonly skills?: readonly string[]; /** Position in our own team: linked to the site, named per organization, lists the work sites */ readonly own?: boolean }[];
   /** `graduated` lists the entry in the record of service under that year */
   readonly education: readonly { readonly period: string; readonly graduated?: string }[];
   /** Newest first. Source: the issued certificates. */

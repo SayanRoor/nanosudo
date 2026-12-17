@@ -96,8 +96,17 @@ describe.each(locales)("record of service (%s)", (locale) => {
       data.roleSkills.forEach((skill) => expect(data.skills).toContain(skill));
     });
     expect(sayan.service.at(-1)?.skills).toEqual(sayan.roleSkills);
-    expect(tore.careerSkills).toEqual(tore.roleSkills);
     tore.service.forEach((entry) => expect(entry.skills?.length).toBeGreaterThan(0));
+  });
+
+  it("lists Tore's freelance position at nanosudo.com next to the other employers", async () => {
+    const [ip, too] = await Promise.all(RESUME_ORGS.map((org) => loadResume(locale, org, "tore"))).then(([a, b]) => [b, a]);
+    const own = ip?.service.find((entry) => entry.site);
+    expect(own?.from).toBe("10.2024");
+    expect(own?.title).toMatch(/0[.,]2/);
+    expect(own?.sites?.links.length).toBeGreaterThan(0);
+    expect(ip?.personal[1]?.value).toContain(own?.title);
+    expect(too?.service.find((entry) => entry.site)?.organization).toMatch(/Turismo/);
   });
 
   it("lists only technical skills", async () => {

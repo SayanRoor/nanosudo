@@ -20,7 +20,7 @@ import type { Locale } from "@/i18n/config";
 import { alexander } from "./members/alexander";
 import { sandal } from "./members/sandal";
 import { tore } from "./members/tore";
-import type { MemberSource, TeamEducation, TeamJob, TeamMember, TeamMemberId } from "./types";
+import type { MemberSource, MemberText, TeamEducation, TeamJob, TeamMember, TeamMemberId } from "./types";
 
 export type TeamTranslator = (key: string) => string;
 
@@ -73,7 +73,6 @@ function buildSayan(t: TeamTranslator): TeamMember {
     name: t("about.hero.name"),
     role: t("about.hero.role"),
     roleSkills: ROLE_SKILLS,
-    careerSkills: [],
     city: t("about.hero.location"),
     photo: "/about/sayan-roor.webp",
     photoAlt: t("about.hero.photoAlt"),
@@ -106,16 +105,28 @@ function formatWhen(job: MemberSource["jobs"][number], present: string): string 
   return [job.from, job.to].filter(Boolean).join(" — ");
 }
 
+function buildSourceJob(job: MemberSource["jobs"][number], item: MemberText["jobs"][number] | undefined, t: TeamTranslator): TeamJob {
+  const { own, ...dates } = job;
+  const title = item?.title ?? "";
+  const points = item?.points ?? [];
+  const base: TeamJob = { ...dates, when: item?.when ?? formatWhen(job, t("about.career.present")), title, org: item?.org ?? "", points };
+  if (!own) return base;
+  return {
+    ...base,
+    sites: item?.sitesLabel ? { label: item.sitesLabel, links: WORK_SITES } : undefined,
+    record: { title, org: { ip: t("about.career.fullstack.orgIp"), too: t("about.career.fullstack.orgToo") }, site: SITE_LINK, points },
+  };
+}
+
 function buildFromSource(source: MemberSource, locale: Locale, t: TeamTranslator): TeamMember {
   const text = source.text[locale];
-  const present = t("about.career.present");
+  const workplaceTitle = text.workplaceTitle ?? text.role;
   return {
     id: source.id,
     fileSlug: source.fileSlug,
     name: text.name,
     role: text.role,
     roleSkills: source.roleSkills ?? [],
-    careerSkills: source.careerSkills ?? [],
     city: text.city,
     photo: `/team/${source.id}.webp`,
     photoAlt: text.photoAlt,
@@ -123,10 +134,7 @@ function buildFromSource(source: MemberSource, locale: Locale, t: TeamTranslator
     lead: text.lead,
     focus: text.focus,
     match: text.match.map(([skill, need]) => ({ skill, need })),
-    jobs: source.jobs.map((job, index) => {
-      const item = text.jobs[index];
-      return { ...job, when: item?.when ?? formatWhen(job, present), title: item?.title ?? "", org: item?.org ?? "", points: item?.points ?? [] };
-    }),
+    jobs: source.jobs.map((job, index) => buildSourceJob(job, text.jobs[index], t)),
     education: source.education.map((entry, index) => {
       const item = text.education[index];
       const title = item?.title ?? "";
@@ -139,7 +147,7 @@ function buildFromSource(source: MemberSource, locale: Locale, t: TeamTranslator
     record: {
       fullName: text.fullName,
       educationLevel: text.educationLevel,
-      workplace: { ip: `${t("team.record.workplaceIp")} — ${text.role}`, too: `${t("team.record.workplaceToo")} — ${text.role}` },
+      workplace: { ip: `${t("team.record.workplaceIp")} — ${workplaceTitle}`, too: `${t("team.record.workplaceToo")} — ${workplaceTitle}` },
       links: [MAIL_LINK, SITE_LINK],
       skills: text.skills,
     },

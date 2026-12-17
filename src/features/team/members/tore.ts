@@ -3,16 +3,14 @@ import type { MemberSource } from "../types";
 
 const SKILLS = ["Python", "SQL", "Airflow", "Airbyte", "dbt", "Spark", "Databricks", "Kafka", "Debezium", "PostgreSQL", "BigQuery", "AWS", "Azure", "GCP", "Superset", "Power BI", "PHP", "JavaScript", "HTML", "CSS", "WordPress"] as const;
 
-const KEY_SKILLS = ["PHP", "JavaScript", "Python", "HTML", "CSS", "WordPress"] as const;
-
 export const tore: MemberSource = {
   id: "tore",
   fileSlug: "Tore-Ziken",
-  roleSkills: KEY_SKILLS,
-  careerSkills: KEY_SKILLS,
+  roleSkills: ["PHP", "JavaScript", "Python", "HTML", "CSS", "WordPress"],
   jobs: [
     { from: "05.2026", current: true, skills: ["Amazon Neptune", "Azure Data Lake", "QuickSight"] },
     { from: "04.2025", to: "05.2026", skills: ["Data Vault 2.0", "Airflow", "Airbyte", "Debezium", "Kafka"] },
+    { from: "10.2024", current: true, own: true, skills: ["PHP", "JavaScript", "HTML", "CSS", "WordPress", "Adobe Photoshop"] },
     { from: "07.2023", to: "04.2025", skills: ["PostgreSQL", "Airflow"] },
     { from: "09.2021", to: "07.2023", skills: ["Python", "SQL", "Superset"] },
     { from: "11.2019", to: "08.2021", skills: ["GCP", "BigQuery", "Spark"] },
@@ -58,6 +56,7 @@ export const tore: MemberSource = {
       jobs: [
         { title: "Data Engineer", org: "Andersen Lab, Астана", points: ["Графовый слой на Amazon Neptune для анализа мошенничества", "Лейкхаус bronze/silver/gold на Azure Data Lake", "BI-слой QuickSight с поиском аномалий"] },
         { title: "Data Engineer", org: "Mechta.kz, Астана", points: ["Хранилище Data Vault 2.0 на 10+ ТБ", "Конвейеры Airflow и Airbyte: −40% ручной работы", "CDC по остаткам на Debezium и Kafka, онлайн-заказы в реальном времени"] },
+        { title: "Инженер-программист (фриланс, 0,2 ставки)", org: "nanosudo.com, Алматы", points: ["Участие в разработке и поддержке сайтов: вёрстка, шаблоны и модули CMS", "Серверная часть и данные: базы данных, интеграции, резервное копирование", "Обновление контента и графических материалов"], sitesLabel: "Сайты в сопровождении (с командой)" },
         { title: "Data Engineer", org: "Eurasian Resources Group, Астана", points: ["Миграции между базами PostgreSQL со 100% точностью", "Airflow: надёжность конвейеров +30%", "Мониторинг и алерты: −25% сбоев"] },
         { title: "Data Engineer", org: "Samruk Business Academy, Астана", points: ["ETL на Python и SQL, дашборды Superset", "Сбор данных из API, файлов и веб-скрейпинга"] },
         { title: "Data Engineer", org: "AIE Ireland, Дублин", points: ["ETL на GCP и BigQuery: пропускная способность +50%", "Spark на 10–100 млн записей за прогон"] },
@@ -70,6 +69,7 @@ export const tore: MemberSource = {
       skills: SKILLS,
       languages: ["Казахский", "Русский", "Английский", "Немецкий — средний"],
       educationLevel: "Высшее: бакалавриат, магистратура",
+      workplaceTitle: "Инженер-программист (фриланс, 0,2 ставки)",
     },
     en: {
       name: "Tore Ziken",
@@ -96,6 +96,7 @@ export const tore: MemberSource = {
       jobs: [
         { title: "Data Engineer", org: "Andersen Lab, Astana", points: ["A graph layer on Amazon Neptune for fraud analysis", "A bronze/silver/gold lakehouse on Azure Data Lake", "A QuickSight BI layer with anomaly detection"] },
         { title: "Data Engineer", org: "Mechta.kz, Astana", points: ["A 10+ TB Data Vault 2.0 warehouse", "Airflow and Airbyte pipelines: −40% manual work", "Inventory CDC on Debezium and Kafka, real-time online orders"] },
+        { title: "Software engineer (freelance, 0.2 FTE)", org: "nanosudo.com, Almaty", points: ["Contributing to website development and support: markup, CMS templates and modules", "Back end and data: databases, integrations, backups", "Updating content and graphics"], sitesLabel: "Sites maintained together with the team" },
         { title: "Data Engineer", org: "Eurasian Resources Group, Astana", points: ["PostgreSQL migrations with 100% accuracy", "Airflow: pipeline reliability +30%", "Monitoring and alerting: −25% failures"] },
         { title: "Data Engineer", org: "Samruk Business Academy, Astana", points: ["ETL in Python and SQL, Superset dashboards", "Ingestion from APIs, files and web scraping"] },
         { title: "Data Engineer", org: "AIE Ireland, Dublin", points: ["ETL on GCP and BigQuery: throughput +50%", "Spark over 10–100M records per run"] },
@@ -108,6 +109,7 @@ export const tore: MemberSource = {
       skills: SKILLS,
       languages: ["Kazakh", "Russian", "English", "German — intermediate"],
       educationLevel: "Higher: bachelor's and master's degrees",
+      workplaceTitle: "Software engineer (freelance, 0.2 FTE)",
     },
     kk: {
       name: "Төре Зикен",
@@ -134,6 +136,7 @@ export const tore: MemberSource = {
       jobs: [
         { title: "Data Engineer", org: "Andersen Lab, Астана", points: ["Алаяқтықты талдауға арналған Amazon Neptune графтық қабаты", "Azure Data Lake негізіндегі bronze/silver/gold лейкхаус", "Аномалияларды анықтайтын QuickSight BI қабаты"] },
         { title: "Data Engineer", org: "Mechta.kz, Астана", points: ["10+ ТБ Data Vault 2.0 қоймасы", "Airflow және Airbyte конвейерлері: қол жұмысы −40%", "Debezium және Kafka арқылы қалдықтар CDC, нақты уақыттағы онлайн-тапсырыстар"] },
+        { title: "Инженер-бағдарламашы (фриланс, 0,2 мөлшерлеме)", org: "nanosudo.com, Алматы", points: ["Сайттарды әзірлеуге және сүйемелдеуге қатысу: беттеу, CMS үлгілері мен модульдерін жетілдіру", "Серверлік бөлік және деректер: дерекқорлар, интеграциялар, резервтік көшіру", "Контент пен графикалық материалдарды жаңарту"], sitesLabel: "Командамен бірге сүйемелденетін сайттар" },
         { title: "Data Engineer", org: "Eurasian Resources Group, Астана", points: ["PostgreSQL дерекқорлары арасындағы миграциялар, 100% дәлдік", "Airflow: конвейерлердің сенімділігі +30%", "Мониторинг және алерттер: істен шығулар −25%"] },
         { title: "Data Engineer", org: "Samruk Business Academy, Астана", points: ["Python және SQL негізіндегі ETL, Superset дашбордтары", "API, файлдар мен веб-скрейпингтен деректер жинау"] },
         { title: "Data Engineer", org: "AIE Ireland, Дублин", points: ["GCP және BigQuery негізіндегі ETL: өткізу қабілеті +50%", "Бір іске қосуда 10–100 млн жазбаға арналған Spark"] },
@@ -146,6 +149,7 @@ export const tore: MemberSource = {
       skills: SKILLS,
       languages: ["Қазақ тілі", "Орыс тілі", "Ағылшын тілі", "Неміс тілі — орташа"],
       educationLevel: "Жоғары: бакалавриат, магистратура",
+      workplaceTitle: "Инженер-бағдарламашы (фриланс, 0,2 мөлшерлеме)",
     },
   },
 };

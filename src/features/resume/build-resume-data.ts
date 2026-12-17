@@ -35,7 +35,7 @@ export type ResumeCertificate = {
 export type ResumeField = { readonly label: string; readonly value: string };
 
 const LABEL_KEYS = [
-  "docTitle", "photo", "sectionService", "careerSkills", "colDate", "colHired", "colLeft", "colPosition",
+  "docTitle", "photo", "sectionService", "colDate", "colHired", "colLeft", "colPosition",
   "hrHead", "hrName", "signature", "date", "stamp", "sectionCourses", "sectionSkills", "note", "footer",
 ] as const;
 
@@ -51,8 +51,6 @@ export type ResumeData = {
   readonly role: string;
   /** Key skills printed under the role */
   readonly roleSkills: readonly string[];
-  /** Printed above the employment table; not tied to one employer */
-  readonly careerSkills: readonly string[];
   readonly links: readonly ResumeLink[];
   /** Personal data, in the order of the official form. */
   readonly personal: readonly ResumeField[];
@@ -118,7 +116,6 @@ export function buildResumeData(locale: Locale, t: ResumeTranslator, org: Resume
     fullName: member.record.fullName,
     role: member.role,
     roleSkills: member.roleSkills,
-    careerSkills: member.careerSkills,
     links: member.record.links,
     personal: buildPersonal(t, member, org),
     service: buildService(t, member, org),
