@@ -103,7 +103,7 @@ describe.each(locales)("record of service (%s)", (locale) => {
     const [ip, too] = await Promise.all(RESUME_ORGS.map((org) => loadResume(locale, org, "tore"))).then(([a, b]) => [b, a]);
     const own = ip?.service.find((entry) => entry.site);
     expect(own?.from).toBe("10.2024");
-    expect(own?.title).toMatch(/0[.,]2/);
+    expect(own?.title).toMatch(/фриланс|freelance/);
     expect(own?.sites?.links.length).toBeGreaterThan(0);
     expect(ip?.personal[1]?.value).toContain(own?.title);
     expect(too?.service.find((entry) => entry.site)?.organization).toMatch(/Turismo/);
