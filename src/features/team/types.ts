@@ -22,6 +22,8 @@ export type TeamJob = {
     readonly title: string;
     readonly org: Readonly<Record<ResumeOrg, string>>;
     readonly site?: SiteLink;
+    /** Skills printed under the job title */
+    readonly skills?: readonly string[];
     readonly points: readonly string[];
   };
 };
@@ -46,6 +48,8 @@ export type TeamMember = {
   readonly fileSlug: string;
   readonly name: string;
   readonly role: string;
+  /** Key languages and platforms shown right under the role; may be empty */
+  readonly roleSkills: readonly string[];
   readonly city: string;
   readonly photo: string;
   readonly photoAlt: string;
@@ -95,6 +99,7 @@ export type MemberText = {
 export type MemberSource = {
   readonly id: Exclude<TeamMemberId, "sayan">;
   readonly fileSlug: string;
+  readonly roleSkills?: readonly string[];
   /** Newest first */
   readonly jobs: readonly { readonly from?: string; readonly to?: string; readonly current?: boolean }[];
   /** `graduated` lists the entry in the record of service under that year */

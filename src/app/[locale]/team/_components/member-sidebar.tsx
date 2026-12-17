@@ -122,6 +122,7 @@ export function MemberSidebar({ member, priority }: MemberSidebarProps): ReactEl
           ))}
         </h2>
         <p className="text-lg font-semibold text-accent">{member.role}</p>
+        {member.roleSkills.length > 0 ? <p className="text-sm font-medium text-foreground">{member.roleSkills.join(" · ")}</p> : null}
         <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">{member.city}</p>
       </div>
       <ul className="flex flex-wrap gap-2">

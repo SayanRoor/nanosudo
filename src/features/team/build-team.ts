@@ -8,6 +8,7 @@ import {
   LANGUAGE_KEYS,
   MATCH_KEYS,
   PROFILE,
+  ROLE_SKILLS,
   TAG_KEYS,
   TECH_SKILLS,
   WORK_SITES,
@@ -47,7 +48,7 @@ function buildSayanJobs(t: TeamTranslator): readonly TeamJob[] {
       points,
       sites: item.showSites ? { label: t(`${key}.sites`), links: WORK_SITES } : undefined,
       // The current position carries the official job title and names the issuing organization.
-      record: item.to === null ? { title: t("about.resume.pdf.position"), org: { ip: t(`${key}.orgIp`), too: t(`${key}.orgToo`) }, site: SITE_LINK, points } : undefined,
+      record: item.to === null ? { title: t("about.resume.pdf.position"), org: { ip: t(`${key}.orgIp`), too: t(`${key}.orgToo`) }, site: SITE_LINK, skills: ROLE_SKILLS, points } : undefined,
     };
   });
 }
@@ -70,6 +71,7 @@ function buildSayan(t: TeamTranslator): TeamMember {
     fileSlug: "Sayan-Roor",
     name: t("about.hero.name"),
     role: t("about.hero.role"),
+    roleSkills: ROLE_SKILLS,
     city: t("about.hero.location"),
     photo: "/about/sayan-roor.webp",
     photoAlt: t("about.hero.photoAlt"),
@@ -110,6 +112,7 @@ function buildFromSource(source: MemberSource, locale: Locale, t: TeamTranslator
     fileSlug: source.fileSlug,
     name: text.name,
     role: text.role,
+    roleSkills: source.roleSkills ?? [],
     city: text.city,
     photo: `/team/${source.id}.webp`,
     photoAlt: text.photoAlt,

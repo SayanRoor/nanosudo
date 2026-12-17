@@ -1,11 +1,12 @@
 // Tore Ziken — data engineer. Career facts follow the public team page of nativetravel.app.
 import type { MemberSource } from "../types";
 
-const SKILLS = ["Python", "SQL", "Airflow", "Airbyte", "dbt", "Spark", "Databricks", "Kafka", "Debezium", "PostgreSQL", "BigQuery", "AWS", "Azure", "GCP", "Superset", "Power BI"] as const;
+const SKILLS = ["Python", "SQL", "Airflow", "Airbyte", "dbt", "Spark", "Databricks", "Kafka", "Debezium", "PostgreSQL", "BigQuery", "AWS", "Azure", "GCP", "Superset", "Power BI", "PHP", "JavaScript", "HTML", "CSS", "WordPress"] as const;
 
 export const tore: MemberSource = {
   id: "tore",
   fileSlug: "Tore-Ziken",
+  roleSkills: ["PHP", "JavaScript", "Python", "HTML", "CSS", "WordPress"],
   jobs: [
     { from: "05.2026", current: true },
     { from: "04.2025", to: "05.2026" },

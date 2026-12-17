@@ -15,6 +15,8 @@ export type ResumeEntry = {
   readonly organization: string;
   /** Site of the employer, printed as a link in front of the organization */
   readonly site?: ResumeLink;
+  /** Skills printed under the job title */
+  readonly skills?: readonly string[];
   readonly points: readonly string[];
   /** Labelled list of links shown under the entry (work and maintained sites) */
   readonly sites?: { readonly label: string; readonly links: readonly ResumeLink[] };
@@ -47,6 +49,8 @@ export type ResumeData = {
   readonly memberId: TeamMemberId;
   readonly fullName: string;
   readonly role: string;
+  /** Key skills printed under the role */
+  readonly roleSkills: readonly string[];
   readonly links: readonly ResumeLink[];
   /** Personal data, in the order of the official form. */
   readonly personal: readonly ResumeField[];
@@ -87,6 +91,7 @@ function buildService(t: ResumeTranslator, member: TeamMember, org: ResumeOrg): 
     title: job.record?.title ?? job.title,
     organization: job.record?.org[org] ?? job.org,
     site: job.record?.site,
+    skills: job.record?.skills,
     points: job.record?.points ?? [],
     sites: job.sites,
   }));
@@ -110,6 +115,7 @@ export function buildResumeData(locale: Locale, t: ResumeTranslator, org: Resume
     memberId: member.id,
     fullName: member.record.fullName,
     role: member.role,
+    roleSkills: member.roleSkills,
     links: member.record.links,
     personal: buildPersonal(t, member, org),
     service: buildService(t, member, org),
