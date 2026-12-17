@@ -64,7 +64,7 @@ describe.each(locales)("record of service (%s)", (locale) => {
     expect(data.certificates).toHaveLength(CERTIFICATES.length);
     data.certificates.forEach((certificate) => {
       expect(certificate.url ?? certificate.proof).toMatch(/\S/);
-      if (certificate.url) expect(certificate.url).toMatch(/^https:\/\/(ude\.my|stepik\.org|coursera\.org)\//);
+      if (certificate.url) expect(certificate.url).toMatch(/^https:\/\/(ude\.my|stepik\.org|alison\.com|coursera\.org)\//);
     });
   });
 
