@@ -497,7 +497,7 @@
         "footer": "Latest version: nanosudo.com/en/team",
         "workplace": {
           "ip": "nanosudo.com, Almaty — Software engineer (Full-stack developer)",
-          "too": "Turismo LLP, Almaty — Software engineer (Full-stack developer)"
+          "too": "nanosudo.com, Turismo LLP, Almaty — Software engineer (Full-stack developer)"
         },
         "position": "Software engineer (Full-stack developer)"
       }
@@ -1694,7 +1694,7 @@
     },
     "record": {
       "workplaceIp": "nanosudo.com, Almaty",
-      "workplaceToo": "Turismo LLP, Almaty"
+      "workplaceToo": "nanosudo.com, Turismo LLP, Almaty"
     }
   }
 }

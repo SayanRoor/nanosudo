@@ -1163,7 +1163,7 @@
         "footer": "Актуальная версия: nanosudo.com/ru/team",
         "workplace": {
           "ip": "nanosudo.com, Алматы — Инженер-программист (Full-stack разработчик)",
-          "too": "ТОО «Turismo», Алматы — Инженер-программист (Full-stack разработчик)"
+          "too": "nanosudo.com, ТОО «Turismo», Алматы — Инженер-программист (Full-stack разработчик)"
         },
         "position": "Инженер-программист (Full-stack разработчик)"
       }
@@ -1720,7 +1720,7 @@
     },
     "record": {
       "workplaceIp": "nanosudo.com, Алматы",
-      "workplaceToo": "ТОО «Turismo», Алматы"
+      "workplaceToo": "nanosudo.com, ТОО «Turismo», Алматы"
     }
   }
 }
