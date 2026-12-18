@@ -328,7 +328,7 @@
         "footer": "Өзекті нұсқа: nanosudo.com/kk/team",
         "workplace": {
           "ip": "nanosudo.com, Алматы — Инженер-бағдарламашы (Full-stack әзірлеуші)",
-          "too": "«Turismo» ЖШС, Алматы — Инженер-бағдарламашы (Full-stack әзірлеуші)"
+          "too": "nanosudo.com, «Turismo» ЖШС, Алматы — Инженер-бағдарламашы (Full-stack әзірлеуші)"
         },
         "position": "Инженер-бағдарламашы (Full-stack әзірлеуші)"
       }
@@ -1695,7 +1695,7 @@
     },
     "record": {
       "workplaceIp": "nanosudo.com, Алматы",
-      "workplaceToo": "«Turismo» ЖШС, Алматы"
+      "workplaceToo": "nanosudo.com, «Turismo» ЖШС, Алматы"
     }
   }
 }
