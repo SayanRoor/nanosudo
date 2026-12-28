@@ -2,6 +2,7 @@
 import {
   CAREER,
   CERTIFICATES,
+  CURRENT_JOB_SKILLS,
   EDUCATION,
   EXTRA_SKILL_KEYS,
   FOCUS_KEYS,
@@ -45,7 +46,7 @@ function buildSayanJobs(t: TeamTranslator): readonly TeamJob[] {
       current: item.to === null,
       title: t(`${key}.title`),
       org: t(`${key}.org`),
-      skills: item.to === null ? ROLE_SKILLS : undefined,
+      skills: item.to === null ? CURRENT_JOB_SKILLS : undefined,
       points,
       sites: item.showSites ? { label: t(`${key}.sites`), links: WORK_SITES } : undefined,
       // The current position carries the official job title and names the issuing organization.
