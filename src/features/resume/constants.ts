@@ -41,9 +41,11 @@ export const EDUCATION: readonly { readonly id: EducationId; readonly from: stri
   { id: "bachelor", from: "2013", to: "2017" },
 ];
 
-export const TECH_SKILLS = ["TypeScript", "Next.js", "React Native / Expo", "Node.js", "Fastify + tRPC", "Python", "PHP", "JavaScript", "HTML", "CSS", "WordPress", "PostgreSQL", "Docker", "DevOps"] as const;
+export const TECH_SKILLS = ["TypeScript", "Next.js", "React Native / Expo", "Node.js", "Fastify + tRPC", "Python", "PHP", "JavaScript", "HTML", "CSS", "WordPress", "Adobe Photoshop", "PostgreSQL", "Docker", "DevOps"] as const;
 /** Languages and platforms printed right under the job title. */
 export const ROLE_SKILLS = ["PHP", "JavaScript", "Python", "HTML", "CSS", "WordPress"] as const;
+/** Skills used in the current position, printed under it in the employment history. */
+export const CURRENT_JOB_SKILLS = [...ROLE_SKILLS, "Adobe Photoshop"] as const;
 /** Keys of `about.skills.*` for skills that need translation. */
 export const EXTRA_SKILL_KEYS = ["e1", "e2", "e3", "e4"] as const;
 export const LANGUAGE_KEYS = ["ru", "kk", "en"] as const;

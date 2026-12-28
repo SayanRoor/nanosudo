@@ -95,8 +95,16 @@ describe.each(locales)("record of service (%s)", (locale) => {
       expect(data.roleSkills).toEqual(["PHP", "JavaScript", "Python", "HTML", "CSS", "WordPress"]);
       data.roleSkills.forEach((skill) => expect(data.skills).toContain(skill));
     });
-    expect(sayan.service.at(-1)?.skills).toEqual(sayan.roleSkills);
+    expect(sayan.service.at(-1)?.skills).toEqual([...sayan.roleSkills, "Adobe Photoshop"]);
     tore.service.forEach((entry) => expect(entry.skills?.length).toBeGreaterThan(0));
+  });
+
+  it("lists Adobe Photoshop in the nanosudo.com position and in the skills of Sayan and Tore", async () => {
+    const records = await Promise.all([loadResume(locale), loadResume(locale, "ip", "tore")]);
+    records.forEach((data) => {
+      expect(data.service.find((entry) => entry.site)?.skills).toContain("Adobe Photoshop");
+      expect(data.skills).toContain("Adobe Photoshop");
+    });
   });
 
   it("lists Tore's freelance position at nanosudo.com next to the other employers", async () => {
